@@ -102,7 +102,7 @@ const firstImage = computed(() => props.project.images?.[0] || '')
       />
       <div
         v-else
-        class="w-full h-full grid place-items-center font-mono text-3xs text-zinc-500 dark:text-zinc-600"
+        class="w-full h-full grid place-items-center font-mono text-3xs text-zinc-500"
       >
         {{ projectTitle }}
       </div>
@@ -139,7 +139,7 @@ const firstImage = computed(() => props.project.images?.[0] || '')
         {{ client }}
       </span>
       <span v-else-if="contextTag !== 'personal'">{{ contextTag }}</span>
-      <span v-if="aiInvolvement" class="text-zinc-500 dark:text-zinc-600">
+      <span v-if="aiInvolvement" class="text-zinc-500">
         {{ aiInvolvement }}
       </span>
       <!-- separator is part of the tech text node (nbsp-glued) so it can

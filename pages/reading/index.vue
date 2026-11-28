@@ -133,8 +133,8 @@ function formatDate(dateString) {
 
 <template>
   <div class="min-h-screen pt-8">
-    <div class="px-4 md:px-8 xl:px-16" style="max-width: 65ch">
-      <header class="section-spacing-lg">
+    <div class="px-4 md:px-8 max-w-4xl">
+      <header class="section-spacing-lg max-w-prose">
         <div class="mono-xs text-secondary mb-2 tabular">
           <span>READING</span>
           <span class="mx-2 text-divider">·</span>
@@ -197,10 +197,7 @@ function formatDate(dateString) {
               }`"
               :class="bookCoverClass"
             />
-            <div
-              v-else
-              class="text-zinc-500 dark:text-zinc-600 text-center p-4"
-            >
+            <div v-else class="text-zinc-500 text-center p-4">
               <div class="text-2xl mb-2">📖</div>
               <div class="text-sm">No Cover</div>
             </div>
@@ -221,7 +218,9 @@ function formatDate(dateString) {
               "{{ book.randomHighlight }}"
             </div>
 
-            <div class="flex-between mono-xs text-secondary tabular">
+            <div
+              class="flex items-center justify-between gap-2 mono-xs text-secondary tabular"
+            >
               <span v-if="book.metadata?.['kindle-sync']?.highlightsCount">
                 {{ book.metadata['kindle-sync'].highlightsCount }}
                 highlights
@@ -234,7 +233,7 @@ function formatDate(dateString) {
         </NuxtLink>
       </div>
 
-      <div v-else class="center-empty">
+      <div v-else class="text-center py-8">
         <div class="mono-xs text-secondary section-spacing-lg">NO_DATA</div>
         <h2 class="font-serif text-xl text-primary section-spacing-sm">
           No Books Found
@@ -258,7 +257,7 @@ function formatDate(dateString) {
           <!-- Currently reading (most recently annotated) -->
           <div v-if="currentlyReading" class="space-y-1">
             <div
-              class="font-mono text-3xs text-zinc-600 uppercase tracking-wider"
+              class="font-mono text-3xs text-zinc-500 uppercase tracking-wider"
             >
               Last Read
             </div>
@@ -307,7 +306,7 @@ function formatDate(dateString) {
 
           <div v-if="topHighlighted.length > 0">
             <div
-              class="font-mono text-3xs text-zinc-600 uppercase tracking-wider mb-1"
+              class="font-mono text-3xs text-zinc-500 uppercase tracking-wider mb-1"
             >
               Most Highlighted
             </div>
@@ -325,7 +324,7 @@ function formatDate(dateString) {
                     )?.slice(0, 25)
                   }}
                 </span>
-                <span class="text-zinc-600 whitespace-nowrap">
+                <span class="text-zinc-500 whitespace-nowrap">
                   {{ book.metadata?.['kindle-sync']?.highlightsCount }}
                 </span>
               </NuxtLink>

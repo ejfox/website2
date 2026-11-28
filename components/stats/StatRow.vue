@@ -51,7 +51,7 @@ const formattedValue = computed(() => {
 </script>
 
 <template>
-  <div class="flex-between">
+  <div class="flex items-center justify-between">
     <div class="text-muted">{{ label }}</div>
     <div class="text-primary tabular">
       <slot>{{ formattedValue }}</slot>

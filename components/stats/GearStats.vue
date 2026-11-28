@@ -303,7 +303,7 @@ onMounted(async () => {
       <div
         v-for="container in mainContainers"
         :key="container.name"
-        class="row-hover-gap"
+        class="flex items-baseline justify-between gap-2 py-0.5"
       >
         <div class="flex items-baseline gap-1 min-w-0 flex-1">
           <span class="text-zinc-500 text-3xs">

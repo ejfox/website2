@@ -492,14 +492,10 @@ onMounted(async () => {
       v-if="archiveGroups.length"
       class="rule-dotted-b pb-2 mb-8 flex items-baseline justify-between gap-4"
     >
-      <h2
-        class="font-mono text-2xs uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-600"
-      >
+      <h2 class="font-mono text-2xs uppercase tracking-[0.2em] text-zinc-500">
         Archive · by year
       </h2>
-      <span
-        class="font-mono text-3xs text-zinc-500 dark:text-zinc-600 tabular-nums"
-      >
+      <span class="font-mono text-3xs text-zinc-500 tabular-nums">
         {{ regularProjects.length }}
       </span>
     </div>
@@ -519,9 +515,7 @@ onMounted(async () => {
         >
           {{ yr.year }}
         </h2>
-        <span
-          class="font-mono text-3xs text-zinc-500 dark:text-zinc-600 tabular-nums"
-        >
+        <span class="font-mono text-3xs text-zinc-500 tabular-nums">
           {{ yr.count }} project{{ yr.count === 1 ? '' : 's' }}
         </span>
       </div>
@@ -536,13 +530,11 @@ onMounted(async () => {
         >
           <div class="flex items-baseline gap-2 mb-4">
             <h3
-              class="font-mono text-2xs uppercase tracking-wider text-zinc-500 dark:text-zinc-500"
+              class="font-mono text-2xs uppercase tracking-wider text-zinc-500"
             >
               {{ cat.category }}
             </h3>
-            <span
-              class="font-mono text-3xs text-zinc-500 dark:text-zinc-600 tabular-nums"
-            >
+            <span class="font-mono text-3xs text-zinc-500 tabular-nums">
               {{ cat.projects.length }}
             </span>
           </div>
@@ -579,9 +571,7 @@ onMounted(async () => {
     <ClientOnly>
       <teleport v-if="tocTarget" to="#nav-toc-container">
         <div class="font-mono text-3xs">
-          <div
-            class="uppercase tracking-wider text-zinc-500 dark:text-zinc-600 mb-1"
-          >
+          <div class="uppercase tracking-wider text-zinc-500 mb-1">
             Flagships
           </div>
           <ul class="space-y-0.5 list-none pl-0 mb-4">
@@ -591,11 +581,7 @@ onMounted(async () => {
               </a>
             </li>
           </ul>
-          <div
-            class="uppercase tracking-wider text-zinc-500 dark:text-zinc-600 mb-1"
-          >
-            Archive
-          </div>
+          <div class="uppercase tracking-wider text-zinc-500 mb-1">Archive</div>
           <ul class="space-y-0.5 list-none pl-0">
             <li v-for="yr in archiveGroups" :key="yr.slug">
               <a
@@ -603,7 +589,7 @@ onMounted(async () => {
                 class="flex items-baseline justify-between gap-2 text-zinc-600 dark:text-zinc-400"
               >
                 <span class="truncate tabular-nums">{{ yr.year }}</span>
-                <span class="text-zinc-500 dark:text-zinc-600 tabular-nums">
+                <span class="text-zinc-500 tabular-nums">
                   {{ yr.count }}
                 </span>
               </a>

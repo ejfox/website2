@@ -684,13 +684,13 @@ onMounted(() => {
         >
           <template v-if="hasTemporalContext">
             <div v-if="temporalContext?.reading?.length" class="mb-3">
-              <div class="font-mono text-3xs text-zinc-600 mb-0.5">Reading</div>
+              <div class="font-mono text-3xs text-zinc-500 mb-0.5">Reading</div>
               <NuxtLink
                 v-for="book in temporalContext.reading"
                 :key="book.slug"
                 v-tooltip="book.title"
                 :to="`/reading/${book.slug}`"
-                class="block font-serif text-3xs text-zinc-600 leading-3 truncate"
+                class="block font-serif text-3xs text-zinc-500 leading-3 truncate"
               >
                 {{ book.title?.slice(0, 40)
                 }}{{ book.title?.length > 40 ? '…' : '' }}
@@ -698,7 +698,7 @@ onMounted(() => {
             </div>
 
             <div v-if="temporalContext?.predictions?.length" class="mb-3">
-              <div class="font-mono text-3xs text-zinc-600 mb-0.5">
+              <div class="font-mono text-3xs text-zinc-500 mb-0.5">
                 Predicting
               </div>
               <NuxtLink
@@ -706,7 +706,7 @@ onMounted(() => {
                 :key="pred.slug"
                 v-tooltip="pred.statement"
                 :to="`/predictions/${pred.slug}`"
-                class="flex gap-1 font-mono text-3xs text-zinc-600 leading-3"
+                class="flex gap-1 font-mono text-3xs text-zinc-500 leading-3"
               >
                 <span class="tabular-nums shrink-0">
                   {{ pred.confidence }}%
@@ -731,7 +731,7 @@ onMounted(() => {
             </div>
 
             <div v-if="temporalContext?.scraps?.length" class="mb-3">
-              <div class="font-mono text-3xs text-zinc-600 mb-0.5">Saving</div>
+              <div class="font-mono text-3xs text-zinc-500 mb-0.5">Saving</div>
               <a
                 v-for="(scrap, i) in temporalContext.scraps"
                 :key="i"
@@ -739,7 +739,7 @@ onMounted(() => {
                 :href="scrap.url || undefined"
                 :target="scrap.url ? '_blank' : undefined"
                 rel="noopener noreferrer"
-                class="block font-serif text-3xs text-zinc-600 leading-3 truncate"
+                class="block font-serif text-3xs text-zinc-500 leading-3 truncate"
               >
                 {{ scrap.title?.slice(0, 40)
                 }}{{ scrap.title?.length > 40 ? '…' : '' }}
@@ -748,21 +748,21 @@ onMounted(() => {
 
             <div
               v-if="temporalContext?.commits"
-              class="mb-3 font-mono text-3xs text-zinc-700 tabular-nums"
+              class="mb-3 font-mono text-3xs text-zinc-500 tabular-nums"
             >
               {{ temporalContext.commits }} commits that month
             </div>
           </template>
 
           <div v-if="relatedScraps?.length" class="mb-3">
-            <div class="font-mono text-3xs text-zinc-600 mb-0.5">Research</div>
+            <div class="font-mono text-3xs text-zinc-500 mb-0.5">Research</div>
             <a
               v-for="(scrap, i) in relatedScraps"
               :key="i"
               :href="scrap.url || undefined"
               :target="scrap.url ? '_blank' : undefined"
               rel="noopener noreferrer"
-              class="block font-serif text-3xs text-zinc-600 leading-3 truncate"
+              class="block font-serif text-3xs text-zinc-500 leading-3 truncate"
               :title="scrap.title"
             >
               {{ scrap.title?.slice(0, 40)
@@ -771,9 +771,9 @@ onMounted(() => {
           </div>
 
           <div v-if="visibleLinks.length">
-            <div class="font-mono text-3xs text-zinc-600 mb-0.5">
+            <div class="font-mono text-3xs text-zinc-500 mb-0.5">
               Links
-              <span class="text-zinc-700 tabular-nums">
+              <span class="text-zinc-500 tabular-nums">
                 {{ postLinks.length }}
               </span>
             </div>
@@ -784,7 +784,7 @@ onMounted(() => {
               :href="link.href"
               target="_blank"
               rel="noopener noreferrer"
-              class="block font-mono text-3xs text-zinc-700 truncate leading-3"
+              class="block font-mono text-3xs text-zinc-500 truncate leading-3"
             >
               {{ link.label }}
             </a>
@@ -810,6 +810,10 @@ onMounted(() => {
 .tags-container {
   @apply px-4 md:px-6 py-4 md:py-3;
   @apply border-t border-zinc-200 dark:border-zinc-800;
+}
+
+.post-tag {
+  @apply font-mono text-2xs text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors no-underline;
 }
 
 /* ── Post typography ──────── */

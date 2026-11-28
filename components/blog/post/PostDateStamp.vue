@@ -70,12 +70,12 @@ const formattedModified = computed(() => {
 
   <div
     v-else-if="formattedDate"
-    class="post-date-stamp inline-flex w-full flex-wrap items-stretch overflow-hidden rounded-md border border-zinc-300 bg-zinc-50 font-mono sm:w-auto dark:border-zinc-700 dark:bg-zinc-900/60"
+    class="post-date-stamp inline-flex w-full flex-wrap items-stretch overflow-hidden rounded-md border border-zinc-300 bg-surface font-mono sm:w-auto dark:border-zinc-700"
     aria-label="Article dates"
   >
     <div class="grid w-full gap-0.5 px-3 py-2.5 sm:w-auto sm:px-4">
       <span
-        class="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
+        class="text-3xs font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
       >
         {{ label }}
       </span>
@@ -95,7 +95,7 @@ const formattedModified = computed(() => {
       class="grid w-full gap-0.5 border-t border-zinc-300 px-3 py-2.5 sm:w-auto sm:border-l sm:border-t-0 sm:px-4 dark:border-zinc-700"
     >
       <span
-        class="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
+        class="text-3xs font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
       >
         Updated
       </span>
