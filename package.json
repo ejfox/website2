@@ -6,7 +6,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "prebuild": "node scripts/build/generate-changelog.mjs && node scripts/build/copy-blogroll.mjs && { [ -n \"$CI\" ] || { (node scripts/build/export-github-repos.mjs || echo 'GitHub export failed, using cached data') && (node scripts/build/export-github-networks.mjs || echo 'Network export failed, using cached data'); }; } && (node scripts/build/fetch-goodreads.mjs || echo 'Goodreads fetch failed, using cached data')",
+    "prebuild": "node scripts/build/generate-changelog.mjs && node scripts/build/copy-blogroll.mjs && { [ -n \"$CI\" ] || { (node scripts/build/export-github-repos.mjs || echo 'GitHub export failed, using cached data') && (node scripts/build/export-github-networks.mjs || echo 'Network export failed, using cached data'); }; } && (node scripts/build/fetch-goodreads.mjs || echo 'Goodreads fetch failed, using cached data') && (node scripts/build/fetch-arena-readings.mjs || echo 'Are.na Readings fetch failed, using cached data')",
     "build": "nuxt build",
     "github:export": "node scripts/build/export-github-repos.mjs",
     "github:networks": "node scripts/build/export-github-networks.mjs",
@@ -60,7 +60,8 @@
     "seal:import": "node scripts/blog/import-sealed.mjs",
     "seal": "npm run seal:import && npm run blog:process && npm run check:sealed",
     "meta:frontmatter-sync": "node scripts/meta/frontmatter-sync-report.mjs",
-    "qa:layout": "node scripts/qa/layout-review.mjs"
+    "qa:layout": "node scripts/qa/layout-review.mjs",
+    "readings:fetch": "node scripts/build/fetch-arena-readings.mjs"
   },
   "devDependencies": {
     "@nuxt/eslint": "^1.10.0",

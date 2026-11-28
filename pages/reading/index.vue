@@ -13,6 +13,7 @@
     - Book fields live under metadata['kindle-sync'], not top-level.
 -->
 <script setup>
+import arenaReadings from '~/data/arena-readings.json'
 // ── Setup + data ────────────────────────────────────────────
 const { tocTarget } = useTOC()
 const { revealContainer: booksReveal } = useScrollReveal({
@@ -23,6 +24,13 @@ const { revealContainer: booksReveal } = useScrollReveal({
 })
 
 const { data: books, pending, error } = await useFetch('/api/reading')
+
+// Passages marked in paperbacks, papers and on screen (Are.na "Readings").
+// Static file refreshed by scripts/build/fetch-arena-readings.mjs at prebuild.
+const passages = arenaReadings.passages
+let newestPassage = ''
+// Noon, so formatDate's local-time parse can't slip it to the day before.
+if (passages.length) newestPassage = `${passages[0].date}T12:00:00`
 
 const booksGridClass = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'
 const bookCardClass = 'interactive-card group block'
@@ -47,6 +55,7 @@ const lastUpdated = computed(() => {
         book.metadata?.['kindle-sync']?.lastAnnotatedDate || book.metadata?.date
     )
     .filter(Boolean)
+    .concat([newestPassage])
     // Plain string sort: correct for ISO dates, so the last entry is newest.
     .sort()
 
@@ -141,6 +150,8 @@ function formatDate(dateString) {
           <span>{{ books?.length || 0 }} BOOKS</span>
           <span class="mx-2 text-divider">·</span>
           <span>{{ totalHighlights }} HIGHLIGHTS</span>
+          <span class="mx-2 text-divider">·</span>
+          <span>{{ passages.length }} PASSAGES</span>
         </div>
         <h1
           class="font-serif text-3xl font-normal mb-2"
@@ -155,13 +166,19 @@ function formatDate(dateString) {
         <div v-if="books" class="mt-4 mono-xs text-muted tabular">
           <span>UPDATED: {{ lastUpdated }}</span>
           <span class="mx-2 text-divider">·</span>
-          <span>SOURCES: Kindle sync metadata</span>
+          <span>SOURCES: Kindle, Are.na</span>
         </div>
 
         <div v-if="books?.length" class="mt-8">
           <ReadingSparklines :books="books" />
         </div>
       </header>
+
+      <ReadingMarkedPassages
+        v-if="passages.length"
+        :passages="passages"
+        :channel="arenaReadings.channel"
+      />
 
       <!-- ── Book grid ─────────── -->
       <div v-if="pending" :class="booksGridClass">
