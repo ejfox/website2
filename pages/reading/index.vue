@@ -165,12 +165,6 @@ function formatDate(dateString) {
 
         <div v-if="books" class="mt-4 mono-xs text-muted tabular">
           <span>UPDATED: {{ lastUpdated }}</span>
-          <span class="mx-2 text-divider">·</span>
-          <span>SOURCES: Kindle, Are.na</span>
-        </div>
-
-        <div v-if="books?.length" class="mt-8">
-          <ReadingSparklines :books="books" />
         </div>
       </header>
 
@@ -179,6 +173,22 @@ function formatDate(dateString) {
         :passages="passages"
         :channel="arenaReadings.channel"
       />
+
+      <!-- ── Books: Kindle library, its charts, then the grid ─────────── -->
+      <div
+        class="rule-dotted-b pb-2 mb-6 flex items-baseline justify-between gap-4"
+      >
+        <h2 class="font-mono text-2xs uppercase tracking-[0.2em] text-zinc-500">
+          Books
+        </h2>
+        <span class="font-mono text-3xs text-zinc-500 tabular-nums">
+          {{ books?.length || 0 }} · {{ totalHighlights }} highlights · Kindle
+        </span>
+      </div>
+
+      <div v-if="books?.length" class="mb-12">
+        <ReadingSparklines :books="books" />
+      </div>
 
       <!-- ── Book grid ─────────── -->
       <div v-if="pending" :class="booksGridClass">

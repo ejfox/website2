@@ -29,8 +29,8 @@ function shortTitle(title) {
 }
 
 function excerpt(text) {
-  if (text.length <= 280) return text
-  return text.slice(0, 278).trimEnd() + '…'
+  if (text.length <= 600) return text
+  return text.slice(0, 598).trimEnd() + '…'
 }
 
 function formatDay(iso) {
@@ -100,18 +100,18 @@ function altText(p) {
 <style scoped>
 .passage-sheet {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem 1.5rem;
   align-items: start;
 }
 @media (min-width: 640px) {
   .passage-sheet {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (min-width: 1024px) {
   .passage-sheet {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 .passage {
@@ -122,24 +122,18 @@ function altText(p) {
   display: block;
   width: 100%;
   height: auto;
-  opacity: 0.85;
-  transition: opacity 150ms;
-}
-.passage:hover .passage-img,
-.passage:focus-visible .passage-img {
-  opacity: 1;
 }
 .passage-text {
   border-left: 1px solid rgb(113 113 122 / 0.5);
   padding-left: 0.5rem;
   margin: 0;
   /* global .prose/p rules otherwise blow this up to body size */
-  font-size: 12px !important;
-  line-height: 1.45 !important;
+  font-size: 15px !important;
+  line-height: 1.5 !important;
 }
 .passage-meta {
   display: block;
-  margin-top: 0.25rem;
-  line-height: 1.3;
+  margin-top: 0.5rem;
+  line-height: 1.4;
 }
 </style>
