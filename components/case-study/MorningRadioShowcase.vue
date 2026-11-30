@@ -63,7 +63,9 @@ function onTime() {
   const a = audio.value
   if (!a) return
   const t = a.currentTime
-  if (t >= CLIP.parts[0][1] && t < CLIP.parts[1][0]) {
+  // timeupdate fires every ~250ms, so jump a beat early: never let the
+  // listener-line number in the gap play, even for a syllable
+  if (t >= CLIP.parts[0][1] - 0.3 && t < CLIP.parts[1][0]) {
     seekTo(CLIP.parts[1][0])
     return
   }
@@ -84,12 +86,19 @@ function scrub(e: MouseEvent) {
     1,
     Math.max(0, (e.clientX - el.getBoundingClientRect().left) / el.clientWidth)
   )
-  const want = frac * total
+  seekElapsed(frac * total)
+}
+// position on the stitched timeline → time in the source file
+function seekElapsed(want: number) {
+  want = Math.min(total - 0.5, Math.max(0, want))
   seekTo(
     want < partLens[0]
       ? CLIP.parts[0][0] + want
       : CLIP.parts[1][0] + (want - partLens[0])
   )
+}
+function nudge(by: number) {
+  seekElapsed(elapsed.value + by)
 }
 
 // ── reveal-on-scroll: each figure animates once when it enters ──
@@ -240,7 +249,11 @@ const duckPath = DUCK_OPEN.filter(([t, v]) => v !== null && t <= 12)
             :aria-valuenow="Math.round(elapsed)"
             aria-valuemin="0"
             :aria-valuemax="Math.round(total)"
+            :aria-valuetext="`${fmt(elapsed)} of ${fmt(total)}`"
             @click="scrub"
+            @keydown.left.prevent="nudge(-5)"
+            @keydown.right.prevent="nudge(5)"
+            @keydown.home.prevent="nudge(-total)"
           >
             <div
               class="mr-track-fill"
@@ -338,7 +351,11 @@ const duckPath = DUCK_OPEN.filter(([t, v]) => v !== null && t <= 12)
                 height: `${musicLevel[b.music] * 100}%`,
                 transitionDelay: `${i * 70}ms`,
               }"
+              tabindex="0"
+              :aria-label="`${b.label}, about ${Math.round(b.dur)} seconds`"
               @mouseenter="hoverBeat = i"
+              @focus="hoverBeat = i"
+              @blur="hoverBeat = null"
             />
           </div>
         </div>
@@ -451,13 +468,15 @@ const duckPath = DUCK_OPEN.filter(([t, v]) => v !== null && t <= 12)
             <span class="text-xs text-zinc-500 tabular-nums">{{
               n || ''
             }}</span>
-            <div
-              class="mr-month-bar"
-              :style="{
-                height: `${(n / maxMonth) * 100}%`,
-                transitionDelay: `${i * 60}ms`,
-              }"
-            />
+            <div class="mr-month-col">
+              <div
+                class="mr-month-bar"
+                :style="{
+                  height: `${(n / maxMonth) * 100}%`,
+                  transitionDelay: `${i * 60}ms`,
+                }"
+              />
+            </div>
             <span class="text-xs text-zinc-500">{{ m }}</span>
           </div>
           <div class="mr-gap text-xs">nothing, and no alarm</div>
@@ -825,7 +844,14 @@ p.mr-prose {
   transform: scaleY(0);
   transform-origin: bottom;
   transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-  max-height: calc(100% - 44px);
+}
+/* bars scale against this column, not the whole cell (labels sit outside it) */
+.mr-month-col {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  min-height: 0;
 }
 .mr-months.is-in .mr-month-bar {
   transform: scaleY(1);

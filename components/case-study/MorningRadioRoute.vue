@@ -74,7 +74,14 @@ onMounted(() => {
 
 <template>
   <figure class="mrr">
-    <div ref="box" class="mrr-box" :style="{ height: layout.W ? `${layout.H}px` : undefined }">
+    <!-- the drawn route needs a measured width, so it's client-only; this list
+         carries the same content in the server HTML for readers and crawlers -->
+    <ol class="sr-only">
+      <li v-for="s in STAGES" :key="`sr${s.name}`">
+        {{ s.name }}: {{ s.what }}.<template v-if="s.kind === 'llm'"> A language model.</template><template v-if="s.broke"> Later broke: {{ s.broke }}.</template>
+      </li>
+    </ol>
+    <div ref="box" class="mrr-box" aria-hidden="true" :style="{ height: layout.W ? `${layout.H}px` : undefined }">
       <template v-if="layout.W">
         <svg :viewBox="`0 0 ${layout.W} ${layout.H}`" :width="layout.W" :height="layout.H" aria-hidden="true">
           <defs>
