@@ -358,6 +358,13 @@ usePageSeo({
             I take the tight-deadline projects that need short sprints and real
             user testing, especially things no one has built before.
           </p>
+          <!-- Who shows up (my call, 2026-11-30): my homepage line, verbatim. -->
+          <p class="lead">
+            I run
+            <a href="https://room302.studio" class="link">room302.studio</a>, an
+            innovation lab, for the thorniest problems and projects that require
+            a team.
+          </p>
           <p class="lead">
             You can
             <a
@@ -384,7 +391,6 @@ usePageSeo({
       </header>
 
       <section class="section">
-        <p class="section-label">Selected work</p>
         <div class="stack-32">
           <div class="stack-0">
             <NuxtLink to="/projects/gem-viz" class="work-image" tabindex="-1">
@@ -497,7 +503,6 @@ usePageSeo({
       </section>
 
       <section id="more-work" class="section scroll-mt-24">
-        <p class="section-label">More work</p>
         <div class="contact-sheet">
           <NuxtLink
             v-for="w in MORE_WORK"
@@ -527,7 +532,6 @@ usePageSeo({
 
       <!-- Straight from public/resume.json: edit the resume, not this page -->
       <section class="section">
-        <p class="section-label">Experience</p>
         <div class="stack-32">
           <div v-for="w in workRows" :key="w.name + w.position" class="row">
             <p class="meta">{{ w.years }}</p>
@@ -554,7 +558,6 @@ usePageSeo({
       </section>
 
       <section class="section">
-        <p class="section-label">Projects</p>
         <div>
           <div v-for="p in resumeProjects" :key="p.name" class="row">
             <p class="meta">{{ p.years }}</p>
@@ -567,7 +570,6 @@ usePageSeo({
       </section>
 
       <section class="section">
-        <p class="section-label">Skills</p>
         <div>
           <div v-for="s in pageSkills" :key="s.name" class="row">
             <p class="meta">{{ s.name }}</p>
@@ -577,7 +579,6 @@ usePageSeo({
       </section>
 
       <section class="section">
-        <p class="section-label">Clients</p>
         <div class="client-logos">
           <span
             v-for="client in CLIENT_LOGOS"
@@ -603,7 +604,6 @@ usePageSeo({
       </section>
 
       <section class="section">
-        <p class="section-label">Kind words</p>
         <div class="quotes">
           <figure
             v-for="q in QUOTES"
@@ -637,7 +637,6 @@ usePageSeo({
 
       <!-- #cal-inline-embed is filled by initCalEmbed(); the id is load-bearing -->
       <section id="book" class="section scroll-mt-24">
-        <p class="section-label">Book a call</p>
         <p class="meta mb-24">20 minutes · free · times in Eastern</p>
         <div id="cal-inline-embed" class="cal-inline-embed" />
       </section>
@@ -744,11 +743,6 @@ usePageSeo({
 .section figure,
 .section figcaption {
   margin: 0 !important;
-}
-
-.section-label {
-  @apply font-mono text-xs leading-6 text-zinc-500 dark:text-zinc-400;
-  margin-bottom: 24px !important;
 }
 
 .intro .stack-24 > * + *,
