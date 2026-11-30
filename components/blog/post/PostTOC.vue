@@ -53,14 +53,7 @@ function scrollToSection(slug: string) {
             ]"
             @click.prevent="scrollToSection(child.slug)"
           >
-            <span
-              :class="[
-                // natural width: the spacing scale is 8px-based, so w-4 was 32px
-                // and crushed the heading text to ~70px in a 200px sidebar
-                'tabular-nums flex-shrink-0',
-                isActive(child.slug) ? 'opacity-70' : 'opacity-30',
-              ]"
-            >
+            <span class="tabular-nums flex-shrink-0 text-zinc-500">
               {{ child.number || '' }}
             </span>
             <span class="leading-snug min-w-0">

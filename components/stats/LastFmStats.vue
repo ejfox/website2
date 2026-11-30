@@ -148,7 +148,7 @@ const formatTrackTime = (track: Track): string => {
     </div>
 
     <div v-if="topTracks?.length">
-      <h4 class="section-label-tracked">LAST.FM TOP TRACKS</h4>
+      <StatsSectionHeader title="LAST.FM TOP TRACKS" />
       <div class="space-y-2">
         <div
           v-for="(track, index) in topTracks.slice(0, 3)"

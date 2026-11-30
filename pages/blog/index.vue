@@ -141,7 +141,7 @@ onMounted(() => {
 usePageSeo({
   // This page renders its own JSON-LD below; don't add a second one.
   schema: false,
-  title: 'Blog - EJ Fox',
+  title: 'Notebook - EJ Fox',
   description: "Things I'm thinking about — data, code, journalism, the web",
   type: 'article',
   section: 'Writing',
@@ -188,10 +188,17 @@ useHead(() => ({
   <div>
     <header class="mb-6 relative pt-2">
       <div class="max-w-screen-xl mx-auto px-4 sm:px-8 xl:px-16">
-        <div class="px-4 sm:px-6 pt-4 pb-3">
-          <h1 class="blog-title">Blog</h1>
+        <div class="pt-4 pb-3">
+          <h1 class="blog-title">Notebook</h1>
           <p class="blog-description">
             Things I'm thinking about — data, code, journalism, the web
+          </p>
+          <p class="blog-description">
+            <NuxtLink to="/photos" class="underline">Photos</NuxtLink>
+            ·
+            <a href="https://www.youtube.com/@ejfox" class="underline">
+              YouTube
+            </a>
           </p>
         </div>
 
@@ -236,7 +243,7 @@ useHead(() => ({
                 <div
                   v-if="index === 0"
                   :data-year="year"
-                  class="year-marker rule-dotted-leader leading-3 mb-2 scroll-mt-4"
+                  class="year-marker rule-dotted-leader font-mono text-2xs tabular-nums text-zinc-500 mb-2 scroll-mt-4"
                 >
                   {{ year }}
                 </div>
@@ -344,7 +351,7 @@ useHead(() => ({
               @click.prevent="scrollToYear(year)"
             >
               <span>{{ year }}</span>
-              <span class="text-zinc-600">
+              <span class="text-zinc-500">
                 {{ blogPostsByYear[year]?.length }}
               </span>
             </a>
@@ -402,7 +409,7 @@ useHead(() => ({
 }
 
 .blog-grid {
-  @apply relative px-4 sm:px-6;
+  @apply relative;
 }
 
 .post-dek {

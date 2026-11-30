@@ -167,8 +167,12 @@ function getMonthIntensityClass(count) {
     <!-- Bars use 35 of the 40px height (count / max * 35); ticks at 5/10/15
          books share that scale, so a tick above the max draws outside the box. -->
     <div class="border-b border-zinc-200 dark:border-zinc-800 pb-4">
-      <div class="section-label-tiny">Reading Activity by Year</div>
-      <svg :width="width" :height="40" class="overflow-visible">
+      <div
+        class="font-mono text-3xs uppercase tracking-wider text-zinc-500 mb-2"
+      >
+        Reading Activity by Year
+      </div>
+      <svg :viewBox="`0 0 ${width} 40`" class="w-full h-auto overflow-visible">
         <!-- Y-axis reference lines -->
         <line
           v-for="tick in [5, 10, 15]"
@@ -202,7 +206,7 @@ function getMonthIntensityClass(count) {
             :x="idx * barWidth + barWidth / 2"
             y="38"
             text-anchor="middle"
-            class="font-mono text-5xs fill-zinc-400 dark:fill-zinc-600"
+            class="font-mono text-5xs fill-zinc-500"
           >
             {{ item.year }}
           </text>
@@ -221,12 +225,7 @@ function getMonthIntensityClass(count) {
           </text>
         </g>
       </svg>
-      <div
-        :class="[
-          'font-mono text-3xs text-zinc-500 dark:text-zinc-600',
-          'mt-2 flex justify-between',
-        ]"
-      >
+      <div class="font-mono text-3xs text-zinc-500 mt-2 flex justify-between">
         <span>{{ yearlyData[0]?.year || '' }}</span>
         <span>{{ totalBooks }} books total</span>
         <span>{{ yearlyData[yearlyData.length - 1]?.year || '' }}</span>
@@ -235,13 +234,17 @@ function getMonthIntensityClass(count) {
 
     <!-- ── Highlights distribution ─────────── -->
     <div class="border-b border-zinc-200 dark:border-zinc-800 pb-4">
-      <div class="section-label-tiny">Highlights Per Book Distribution</div>
-      <svg :width="width" :height="30" class="overflow-visible">
+      <div
+        class="font-mono text-3xs uppercase tracking-wider text-zinc-500 mb-2"
+      >
+        Highlights Per Book Distribution
+      </div>
+      <svg :viewBox="`0 0 ${width} 30`" class="w-full h-auto overflow-visible">
         <polyline
           :points="highlightSparklinePoints"
           fill="none"
           stroke="currentColor"
-          class="text-zinc-500 dark:text-zinc-600"
+          class="text-zinc-500"
           stroke-width="1"
         />
         <!-- Area fill -->
@@ -258,12 +261,7 @@ function getMonthIntensityClass(count) {
           class="fill-zinc-900 dark:fill-zinc-100"
         />
       </svg>
-      <div
-        :class="[
-          'font-mono text-3xs text-zinc-500 dark:text-zinc-600',
-          'mt-2 flex justify-between',
-        ]"
-      >
+      <div class="font-mono text-3xs text-zinc-500 mt-2 flex justify-between">
         <span>min: {{ highlightStats.min }}</span>
         <span>avg: {{ highlightStats.avg }}</span>
         <span>max: {{ highlightStats.max }}</span>
@@ -272,7 +270,11 @@ function getMonthIntensityClass(count) {
 
     <!-- ── Last 12 months ─────────── -->
     <div>
-      <div class="section-label-tiny">Recent Activity (Last 12 Months)</div>
+      <div
+        class="font-mono text-3xs uppercase tracking-wider text-zinc-500 mb-2"
+      >
+        Recent Activity (Last 12 Months)
+      </div>
       <div class="grid grid-cols-12 gap-0.5">
         <div
           v-for="month in last12Months"
@@ -282,12 +284,7 @@ function getMonthIntensityClass(count) {
           :title="`${month.label}: ${month.count} books`"
         ></div>
       </div>
-      <div
-        :class="[
-          'font-mono text-3xs text-zinc-500 dark:text-zinc-600',
-          'mt-2 flex justify-between',
-        ]"
-      >
+      <div class="font-mono text-3xs text-zinc-500 mt-2 flex justify-between">
         <span>{{ last12Months[0]?.label || '' }}</span>
         <span>{{ last12MonthsTotal }} books in last year</span>
         <span>{{ last12Months[11]?.label || '' }}</span>

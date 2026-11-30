@@ -241,7 +241,9 @@ usePageSeo({
       <!-- ── Header: track record ─────────── -->
       <!-- Header: Plain English Track Record -->
       <header class="section-spacing-lg">
-        <h1 class="heading-1 mb-4">Predictions</h1>
+        <h1 class="text-3xl md:text-4xl font-light tracking-tight mb-4">
+          Predictions
+        </h1>
 
         <div
           class="font-mono text-sm text-zinc-600 dark:text-zinc-400 space-y-1"
@@ -300,7 +302,7 @@ usePageSeo({
       </header>
 
       <!-- Zero State -->
-      <section v-if="transformedPredictions.length === 0" class="card-padding">
+      <section v-if="transformedPredictions.length === 0" class="py-6">
         <p class="text-secondary">No predictions yet.</p>
       </section>
 
@@ -312,7 +314,9 @@ usePageSeo({
         data-section="active"
         class="mb-12"
       >
-        <h2 class="heading-2 mb-4">Active</h2>
+        <h2 class="text-xl md:text-2xl font-light tracking-tight mb-4">
+          Active
+        </h2>
         <div class="overflow-x-auto">
           <table data-plain class="w-full font-mono text-xs border-collapse">
             <thead>
@@ -376,7 +380,9 @@ usePageSeo({
         data-section="resolved"
         class="mb-12"
       >
-        <h2 class="heading-2 mb-4">Resolved</h2>
+        <h2 class="text-xl md:text-2xl font-light tracking-tight mb-4">
+          Resolved
+        </h2>
         <div class="overflow-x-auto">
           <table data-plain class="w-full font-mono text-xs border-collapse">
             <thead>
@@ -465,7 +471,9 @@ usePageSeo({
         data-section="changelog"
         class="mb-12"
       >
-        <h2 class="heading-2 mb-2">Changelog</h2>
+        <h2 class="text-xl md:text-2xl font-light tracking-tight mb-2">
+          Changelog
+        </h2>
         <p class="font-mono text-zinc-500 mb-4 text-xs">
           line = signed → deadline · number = confidence when signed · ◆ =
           update · ✓ ✗ = resolved · dashed = today
@@ -480,7 +488,9 @@ usePageSeo({
         data-section="calibration"
         class="mb-12 font-mono text-xs"
       >
-        <h2 class="heading-2 mb-2">Calibration</h2>
+        <h2 class="text-xl md:text-2xl font-light tracking-tight mb-2">
+          Calibration
+        </h2>
         <p class="text-zinc-500 mb-4 text-xs">
           When I say X%, does it happen X% of the time? Dots on the diagonal =
           well calibrated.

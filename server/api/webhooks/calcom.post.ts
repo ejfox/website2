@@ -23,6 +23,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { appendFile, mkdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import { sendUmamiEvent } from '~/server/utils/umamiEvent'
 
 interface CalcomBookingPayload {
   triggerEvent: string
@@ -47,11 +48,18 @@ interface CalcomBookingPayload {
 
 const EVENTS_FILE = join(process.cwd(), 'data', 'calcom-events.jsonl')
 
+// Cal.com trigger → Umami event. PING and anything else are logged only.
+const BOOKING_EVENTS: Record<string, string> = {
+  BOOKING_CREATED: 'consulting-booked',
+  BOOKING_RESCHEDULED: 'consulting-rescheduled',
+  BOOKING_CANCELLED: 'consulting-cancelled',
+}
+
 type VerifyResult = 'valid' | 'mismatch' | 'no-signature' | 'no-secret'
 
 // Cal.com signs the raw request body with HMAC-SHA256 and sends it in this
-// header. `no-secret` means the endpoint is fail-OPEN (dev/misconfig) — the
-// caller must log loudly, since it accepts unverified payloads.
+// header. `no-secret` rejects in production and is fail-open only in dev,
+// where the caller logs loudly because it accepts unverified payloads.
 function verifySignature(
   rawBody: string,
   signature: string | undefined
@@ -80,8 +88,20 @@ export default defineEventHandler(async (event) => {
 
   const verdict = verifySignature(rawBody, signature)
 
+  if (verdict === 'no-secret' && process.env.NODE_ENV === 'production') {
+    // Fail-closed in prod: without the secret anyone could append fake
+    // bookings to the funnel log. Dev stays open for local testing.
+    console.error(
+      `[Cal.com Webhook] CALCOM_WEBHOOK_SECRET not set — rejecting webhook from ${clientIp}`
+    )
+    throw createError({
+      statusCode: 503,
+      statusMessage: 'Webhook not configured',
+    })
+  }
+
   if (verdict === 'no-secret') {
-    // Fail-open: the scary path. Log every accepted-unverified request so it's
+    // Dev only: fail-open. Log every accepted-unverified request so it's
     // visible in `pm2 logs website2` and alertable — set CALCOM_WEBHOOK_SECRET.
     console.error(
       `[Cal.com Webhook] SECURITY: CALCOM_WEBHOOK_SECRET not set — accepting UNVERIFIED webhook from ${clientIp} (bytes=${rawBody.length})`
@@ -144,6 +164,18 @@ export default defineEventHandler(async (event) => {
     await appendFile(EVENTS_FILE, JSON.stringify(record) + '\n')
   } catch (err) {
     console.error('[Cal.com Webhook] failed to persist event:', err)
+  }
+
+  // The funnel's last step, next to the nav-hire-me / consulting-book clicks.
+  // Channel data only: no attendee, title or answers.
+  const funnelEvent = BOOKING_EVENTS[body.triggerEvent]
+  if (funnelEvent) {
+    await sendUmamiEvent(funnelEvent, {
+      source: record.utm_source || record.first_source || 'unknown',
+      medium: record.utm_medium,
+      campaign: record.utm_campaign,
+      landing: record.landing || record.landing_page,
+    })
   }
 
   return { received: true, event: body.triggerEvent }
