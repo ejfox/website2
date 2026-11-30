@@ -127,11 +127,20 @@ function updateCalTheme() {
 // ── Work history ────────────────────────────────────────────
 // Every job in resume.json, newest first as the resume lists them, with my
 // own highlight lines. Same source as resume.pdf, so the two can't drift.
+// The intro already says two of the Independent highlights, so they're
+// skipped here rather than printed twice (they stay on the resume).
+const INTRO_SAYS = [
+  'I work between design and engineering',
+  'I take the tight-deadline projects',
+]
 const yearOf = (d) => String(d || '').slice(0, 4)
 const workRows = resume.work.map((w) => {
   const start = yearOf(w.startDate)
   const end = w.endDate ? yearOf(w.endDate) : 'now'
-  return { ...w, years: start === end ? start : `${start}–${end}` }
+  const highlights = (w.highlights || []).filter(
+    (h) => !INTRO_SAYS.some((s) => h.startsWith(s))
+  )
+  return { ...w, highlights, years: start === end ? start : `${start}–${end}` }
 })
 
 // ── Resume rows ─────────────────────────────────────────────
