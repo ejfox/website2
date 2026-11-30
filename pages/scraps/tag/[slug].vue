@@ -147,10 +147,7 @@ usePageSeo({
           </div>
 
           <!-- Row 2: Tags -->
-          <div
-            v-if="scrap.tags?.length"
-            class="flex flex-wrap gap-1"
-          >
+          <div v-if="scrap.tags?.length" class="flex flex-wrap gap-1">
             <NuxtLink
               v-for="t in scrap.tags"
               :key="t"

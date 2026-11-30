@@ -26,9 +26,7 @@ export default defineCachedEventHandler(
     const supabase = createClient(supabaseUrl, supabaseKey)
     const { data, error } = await supabase
       .from('scraps')
-      .select(
-        'id, scrap_id, source, title, summary, content, tags, created_at'
-      )
+      .select('id, scrap_id, source, title, summary, content, tags, created_at')
       // Privacy gate: only scraps I marked shared are public.
       .eq('shared', true)
       .order('created_at', { ascending: false })

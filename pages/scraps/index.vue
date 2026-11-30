@@ -175,10 +175,7 @@ useHead({
           </div>
 
           <!-- Row 2: Tags -->
-          <div
-            v-if="scrap.tags?.length"
-            class="flex flex-wrap gap-1"
-          >
+          <div v-if="scrap.tags?.length" class="flex flex-wrap gap-1">
             <NuxtLink
               v-for="tag in scrap.tags"
               :key="tag"

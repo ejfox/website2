@@ -40,9 +40,7 @@ export default defineEventHandler(async (event) => {
     // Supabase array operators can be inconsistent across column types
     const { data, error } = await supabase
       .from('scraps')
-      .select(
-        'scrap_id, source, shared, title, url, tags, summary, created_at'
-      )
+      .select('scrap_id, source, shared, title, url, tags, summary, created_at')
       // Privacy gate: only scraps I marked shared are public.
       .eq('shared', true)
       .order('created_at', { ascending: false })
