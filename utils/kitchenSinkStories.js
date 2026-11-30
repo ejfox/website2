@@ -881,71 +881,25 @@ export const stories = {
       },
     },
   ],
-  MarkedPassages: [
+  PassageCard: [
     {
-      name: 'default',
+      name: 'photo',
       props: {
-        channel: 'https://www.are.na/ej-fox/readings-qz1isaw2iea',
-        passages: [
-          {
-            id: 44654306,
-            title: '',
-            sourceUrl: '',
-            date: '2026-03-23',
-            type: 'Image',
-            thumb:
-              'https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI0NDY1NDMwNi9vcmlnaW5hbF8zZmQyNjU5Y2YzNzE4ZjFjZDZhYTljMTNkMTRmZjJmOC5wbmciLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjEyMDAsImhlaWdodCI6MTIwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sImpwZWciOnsicXVhbGl0eSI6NzV9LCJyb3RhdGUiOm51bGx9fQ==',
-            large:
-              'https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI0NDY1NDMwNi9vcmlnaW5hbF8zZmQyNjU5Y2YzNzE4ZjFjZDZhYTljMTNkMTRmZjJmOC5wbmciLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjE4MDAsImhlaWdodCI6MTgwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sImpwZWciOnsicXVhbGl0eSI6NzV9LCJyb3RhdGUiOm51bGx9fQ==',
-            width: 1138,
-            height: 1294,
-            text: '',
-            arenaUrl: 'https://www.are.na/block/44654306',
-          },
-          {
-            id: 44654303,
-            title: '',
-            sourceUrl: '',
-            date: '2026-03-23',
-            type: 'Image',
-            thumb:
-              'https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI0NDY1NDMwMy9vcmlnaW5hbF80MWJmNDE3MGY5ZTVjMTM3NDVmMjE1ODg4ODllNmExYS5wbmciLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjEyMDAsImhlaWdodCI6MTIwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sImpwZWciOnsicXVhbGl0eSI6NzV9LCJyb3RhdGUiOm51bGx9fQ==',
-            large:
-              'https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI0NDY1NDMwMy9vcmlnaW5hbF80MWJmNDE3MGY5ZTVjMTM3NDVmMjE1ODg4ODllNmExYS5wbmciLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjE4MDAsImhlaWdodCI6MTgwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sImpwZWciOnsicXVhbGl0eSI6NzV9LCJyb3RhdGUiOm51bGx9fQ==',
-            width: 1520,
-            height: 1072,
-            text: '',
-            arenaUrl: 'https://www.are.na/block/44654303',
-          },
-          {
-            id: 44249978,
-            title: '',
-            sourceUrl: '',
-            date: '2026-03-09',
-            type: 'Image',
-            thumb:
-              'https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI0NDI0OTk3OC9vcmlnaW5hbF82YzA5ZTQ0ZDRlZGIyNjg2ODQxZGY4OWJlMzJkMmFlMS5qcGciLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjEyMDAsImhlaWdodCI6MTIwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sImpwZWciOnsicXVhbGl0eSI6NzV9LCJyb3RhdGUiOm51bGx9fQ==',
-            large:
-              'https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI0NDI0OTk3OC9vcmlnaW5hbF82YzA5ZTQ0ZDRlZGIyNjg2ODQxZGY4OWJlMzJkMmFlMS5qcGciLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjE4MDAsImhlaWdodCI6MTgwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sImpwZWciOnsicXVhbGl0eSI6NzV9LCJyb3RhdGUiOm51bGx9fQ==',
-            width: 3024,
-            height: 4032,
-            text: '',
-            arenaUrl: 'https://www.are.na/block/44249978',
-          },
-          {
-            id: 31533493,
-            title: 'My afternoon with The Rizzler - by Taylor Lorenz',
-            sourceUrl: 'https://www.usermag.co/p/my-afternoon-with-the-rizzler',
-            date: '2024-10-18',
-            type: 'Text',
-            thumb: '',
-            large: '',
-            width: 0,
-            height: 0,
-            text: 'Ultimately, as much as we might like to point the finger at tech and imagine we’d be better off without it, we are entirely in charge of how we use it, and how much we let it derail us day-to-day.\n\nInstead of reaching for bans, laws and new, “dumb” devices to address the problems we’re experiencing with our online lives, it seems to me that we need to give ourselves more credit, and bolster our sense of autonomy.\n\nDeleting TikTok or Instagram or X might give you more time. But it’s still down to you to figure out how to spend it.',
-            arenaUrl: 'https://www.are.na/block/31533493',
-          },
-        ],
+        passage: {
+          id: 44654306,
+          title: '',
+          sourceUrl: '',
+          date: '2026-03-23',
+          type: 'Image',
+          thumb:
+            'https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI0NDY1NDMwNi9vcmlnaW5hbF8zZmQyNjU5Y2YzNzE4ZjFjZDZhYTljMTNkMTRmZjJmOC5wbmciLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjEyMDAsImhlaWdodCI6MTIwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sImpwZWciOnsicXVhbGl0eSI6NzV9LCJyb3RhdGUiOm51bGx9fQ==',
+          large:
+            'https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI0NDY1NDMwNi9vcmlnaW5hbF8zZmQyNjU5Y2YzNzE4ZjFjZDZhYTljMTNkMTRmZjJmOC5wbmciLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjE4MDAsImhlaWdodCI6MTgwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sImpwZWciOnsicXVhbGl0eSI6NzV9LCJyb3RhdGUiOm51bGx9fQ==',
+          width: 1138,
+          height: 1294,
+          text: '',
+          arenaUrl: 'https://www.are.na/block/44654306',
+        },
       },
     },
   ],
