@@ -239,16 +239,11 @@ function formatDate(dateString) {
         </div>
       </div>
 
-      <div v-else-if="error" class="text-center py-8">
-        <h2 class="font-serif text-xl text-red-600 dark:text-red-400 mb-4">
-          Error Loading Books
-        </h2>
-        <p class="font-serif text-base text-zinc-600 dark:text-zinc-400">
-          {{ error.message }}
-        </p>
-      </div>
-
       <template v-else>
+        <!-- Passages are bundled, so a failed books request only loses books. -->
+        <p v-if="error" class="mono-xs text-muted mb-8">
+          Books didn't load ({{ error.message }}). Passages below.
+        </p>
         <section v-for="group in timeline" :key="group.year" class="mb-16">
           <div class="flex items-baseline gap-4 mb-6">
             <h3 class="font-mono text-lg tabular-nums text-primary">

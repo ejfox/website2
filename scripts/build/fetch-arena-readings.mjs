@@ -33,8 +33,10 @@ function src(image, size) {
 // Upload filenames ("img_7100.jpeg", "screenshot-2026-03-19-at-11.14.28-am.png",
 // "gjpqat4xaaaaglu?format=jpg-name=medium") are not attributions.
 // Nor is the page a screenshot was grabbed from ("(1) Home / X", "Instagram").
+// Opaque upload ids always carry a digit; a one-word title ("Metamorphosis")
+// doesn't, so it keeps its attribution.
 const FILENAME =
-  /\.(?:jpe?g|png|gif|webp|heic)$|^(?:img|image|screenshot|photo)[-_ ]|format=|^[\w-]{10,20}$/i
+  /\.(?:jpe?g|png|gif|webp|heic)$|^(?:img|image|screenshot|photo)[-_ ]|format=|^(?=[\w-]*\d)[\w-]{10,20}$/i
 const PAGE_CHROME =
   /^(?:\(\d+\) )?(?:Home|Notifications|Explore) \/ (?:X|Twitter)$|^(?:Instagram|Facebook|Twitter|X)$/i
 
