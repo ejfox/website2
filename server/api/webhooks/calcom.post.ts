@@ -23,6 +23,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { appendFile, mkdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import { sendUmamiEvent } from '~/server/utils/umamiEvent'
 
 interface CalcomBookingPayload {
   triggerEvent: string
@@ -46,6 +47,13 @@ interface CalcomBookingPayload {
 }
 
 const EVENTS_FILE = join(process.cwd(), 'data', 'calcom-events.jsonl')
+
+// Cal.com trigger → Umami event. PING and anything else are logged only.
+const BOOKING_EVENTS: Record<string, string> = {
+  BOOKING_CREATED: 'consulting-booked',
+  BOOKING_RESCHEDULED: 'consulting-rescheduled',
+  BOOKING_CANCELLED: 'consulting-cancelled',
+}
 
 type VerifyResult = 'valid' | 'mismatch' | 'no-signature' | 'no-secret'
 
@@ -156,6 +164,18 @@ export default defineEventHandler(async (event) => {
     await appendFile(EVENTS_FILE, JSON.stringify(record) + '\n')
   } catch (err) {
     console.error('[Cal.com Webhook] failed to persist event:', err)
+  }
+
+  // The funnel's last step, next to the nav-hire-me / consulting-book clicks.
+  // Channel data only: no attendee, title or answers.
+  const funnelEvent = BOOKING_EVENTS[body.triggerEvent]
+  if (funnelEvent) {
+    await sendUmamiEvent(funnelEvent, {
+      source: record.utm_source || record.first_source || 'unknown',
+      medium: record.utm_medium,
+      campaign: record.utm_campaign,
+      landing: record.landing || record.landing_page,
+    })
   }
 
   return { received: true, event: body.triggerEvent }

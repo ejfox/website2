@@ -756,6 +756,7 @@ and slugs only, never PII. An element already tagged with
 | `nav-hire-me` | "Hire me" nav link and buttons (`utils/navigation.ts` `umamiEvent`) | `location` (sidebar-nav, mobile-nav, home, project-footer) |
 | `project-case-study` | project-page link to its technical case study (`case-study:` frontmatter) | `project` |
 | `project-hire-cta` | CTA at the end of a case study (/case-study/**) into /consulting | `project` |
+| `consulting-booked` / `-rescheduled` / `-cancelled` | server-side, from the Cal.com webhook (`server/api/webhooks/calcom.post.ts` → `server/utils/umamiEvent.ts`); each is its own VPS-located session | `source`, `medium`, `campaign`, `landing` (first touch via booking metadata; `source=unknown` when the booking didn't come through a tagged link) |
 | `nav-calendar` | links to /calendar: "Book a call" nav item, site footer, end of every blog post | `location` (sidebar-nav, mobile-nav, footer, post-footer) |
 | `outbound` | any untagged link to another host (plugin) | `host` |
 | `contact-email` | any `mailto:` link (plugin) | (none; never the address) |
