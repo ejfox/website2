@@ -70,8 +70,6 @@ Voters can be removed from records for a few reasons:
 - A [Louisiana primary](https://en.wikipedia.org/wiki/Louisiana_primary) is similar to an [open primary](https://ballotpedia.org/Open_primary) where all candidates running for an office appear together on the same ballot, including multiples per party (instead of a party picking a single candidate to run in a race). The race goes to runoff if no candidate wins by simple majority.
 - Maine is the first U.S. state to enact [instant-runoff or “ranked choice” voting](https://en.wikipedia.org/wiki/Instant-runoff_voting)^[A variety of [major U.S. cities](https://en.wikipedia.org/wiki/Instant-runoff_voting_in_the_United_States) use ranked choice voting for local elections.] Instead of voting for one candidate over another, voters rank the candidates in order of preference.
 
-![Maine ranked-choice voting ballot](//ej-fox.s3.amazonaws.com/blog/maine-ranked-choice-ballot.png)
-
 The Center for Civic Design has a [great guide](https://civicdesign.org/fieldguides/designing-usable-ballots/) for designing ballots so they are usable, which [they are often not](https://www.propublica.org/article/disenfranchised-by-bad-design).
 
 ### Reporting units

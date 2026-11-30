@@ -40,10 +40,6 @@ Everything needs to have its place, or else you'll be searching for supplies con
 
 Make the space your own, and remember to be patient. Projects like this can bring a lot of satisfaction and inspiration. With the tips in this blog you'll be ready to get the most out of your art studio.
 
-### Travelling art setup
-
-TODO
-
 ### Getting Started
 
 - For more info on the studio as a whole and my overall goals: [[blog/2022/the-studio]]
