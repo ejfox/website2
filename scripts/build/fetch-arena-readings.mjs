@@ -115,6 +115,14 @@ async function main() {
     count: passages.length,
     passages,
   }
+  // Unchanged passages: leave the file alone so a build doesn't dirty the tree.
+  if (fs.existsSync(outputFile)) {
+    const prev = JSON.parse(fs.readFileSync(outputFile, 'utf8'))
+    if (JSON.stringify(prev.passages) === JSON.stringify(passages)) {
+      console.info(`  ${passages.length} passages, unchanged`)
+      return
+    }
+  }
   fs.mkdirSync(path.dirname(outputFile), { recursive: true })
   fs.writeFileSync(outputFile, JSON.stringify(out, null, 2) + '\n')
   console.info(`  ${passages.length} passages, newest ${passages[0].date}`)
