@@ -11,7 +11,6 @@ export interface ScrapPermalink {
   created_at: string
   published_at: string | null
   tags: string[]
-  concept_tags: string[]
   type: string | null
   source: string | null
   content_type: string | null

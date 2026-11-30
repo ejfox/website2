@@ -4,7 +4,7 @@
     Projects, Reading and Scraps. The target of bare [[wikilinks]] and of
     node clicks in pages/threads.vue. SSR. Data: /api/manifest (already
     filtered for drafts/hidden/scheduled) and /api/scraps/graph (scraps
-    match on `tags` OR `concept_tags`).
+    match on `tags`).
   Gotchas:
     - A tag with no posts and no scraps throws a real 404, but only once both
       fetches returned, so a transient failure doesn't 404 every tag.
@@ -62,8 +62,7 @@ const scraps = computed(() => {
   if (!allScraps.value || !tag.value) return []
   return allScraps.value
     .filter((scrap) => {
-      const scrapTags = [...(scrap.tags || []), ...(scrap.concept_tags || [])]
-      return scrapTags.includes(tag.value)
+      return (scrap.tags || []).includes(tag.value)
     })
     .sort((a, b) => {
       const dateA = new Date(a.created_at || 0)

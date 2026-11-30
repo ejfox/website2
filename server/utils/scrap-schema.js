@@ -123,7 +123,7 @@ export const PUBLIC_COLUMNS = SCRAP_FIELDS
 
 /** The slim list every consumer reads (title/url/summary/tags/created_at/source + ids). */
 export const CORE_COLUMNS = [
-  'id', 'scrap_id', 'source', 'type', 'url', 'title', 'summary', 'tags', 'concept_tags',
+  'id', 'scrap_id', 'source', 'type', 'url', 'title', 'summary', 'tags',
   'content_type', 'screenshot_url', 'shared', 'published_at', 'created_at', 'updated_at',
 ]
 

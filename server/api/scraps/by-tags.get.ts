@@ -41,7 +41,7 @@ export default defineEventHandler(async (event) => {
     const { data, error } = await supabase
       .from('scraps')
       .select(
-        'scrap_id, source, shared, title, url, tags, concept_tags, summary, created_at'
+        'scrap_id, source, shared, title, url, tags, summary, created_at'
       )
       // Privacy gate: only scraps I marked shared are public.
       .eq('shared', true)

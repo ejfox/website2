@@ -1,14 +1,13 @@
 <!--
   @file scraps/tag/[slug].vue
-  @description /scraps/tag/<tag>: scraps carrying one `tags` entry (concept_tags
-    don't count). SSR + the /scraps/** edge cache. Data: /api/scraps, filtered
+  @description /scraps/tag/<tag>: scraps carrying one `tags` entry. SSR + the /scraps/** edge cache. Data: /api/scraps, filtered
     in useFetch's transform, so only the matching rows reach the payload.
   Gotchas:
     - It filters the API's newest 500 shared scraps, so older scraps with
       this tag don't appear.
     - Titles use scrap.title || url here, not utils/scrapTitle like /scraps.
-    - Different from /tag/<tag> (pages/tag/[...slug].vue), which also matches
-      concept_tags and lists posts.
+    - Different from /tag/<tag> (pages/tag/[...slug].vue), which lists posts
+      too.
 -->
 <script setup lang="ts">
 import { computed } from 'vue'
@@ -24,7 +23,6 @@ interface Scrap {
   updated_at: string | null
   published_at: string | null
   tags: string[] | null
-  concept_tags: string[] | null
   type: string | null
   source: string | null
   content_type: string | null
@@ -148,9 +146,9 @@ usePageSeo({
             }}</span>
           </div>
 
-          <!-- Row 2: Tags + Concept tags -->
+          <!-- Row 2: Tags -->
           <div
-            v-if="scrap.tags?.length || scrap.concept_tags?.length"
+            v-if="scrap.tags?.length"
             class="flex flex-wrap gap-1"
           >
             <NuxtLink
@@ -161,13 +159,6 @@ usePageSeo({
             >
               {{ t }}
             </NuxtLink>
-            <span
-              v-for="t in scrap.concept_tags"
-              :key="t"
-              class="px-1 bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300 opacity-50 italic"
-            >
-              {{ t }}
-            </span>
           </div>
 
           <!-- Row 3: Additional metadata -->

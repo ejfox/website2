@@ -24,7 +24,6 @@ const COLUMNS = [
   'created_at',
   'published_at',
   'tags',
-  'concept_tags',
   'type',
   'source',
   'content_type',
@@ -79,9 +78,6 @@ export default defineCachedEventHandler(
       created_at: s.created_at as string,
       published_at: (s.published_at as string) || null,
       tags: publicTags(s.tags),
-      concept_tags: Array.isArray(s.concept_tags)
-        ? (s.concept_tags as string[])
-        : [],
       type: (s.type as string) || null,
       source: (s.source as string) || null,
       content_type: (s.content_type as string) || null,

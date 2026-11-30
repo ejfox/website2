@@ -94,7 +94,7 @@ const rootClass = computed(() => {
     />
 
     <div
-      v-if="scrap.tags.length || scrap.concept_tags.length"
+      v-if="scrap.tags.length"
       class="flex flex-wrap gap-x-2 text-3xs text-zinc-500"
     >
       <NuxtLink
@@ -105,12 +105,6 @@ const rootClass = computed(() => {
       >
         {{ t }}
       </NuxtLink>
-      <span
-        v-for="t in scrap.concept_tags"
-        :key="`c-${t}`"
-        class="italic opacity-70"
-        >{{ t }}</span
-      >
     </div>
 
     <footer

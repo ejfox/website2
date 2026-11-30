@@ -26,7 +26,6 @@ interface Scrap {
   updated_at: string | null
   published_at: string | null
   tags: string[] | null
-  concept_tags: string[] | null
   type: string | null
   source: string | null
   content_type: string | null
@@ -52,7 +51,6 @@ const COLUMNS = [
   'updated_at',
   'published_at',
   'tags',
-  'concept_tags',
   'type',
   'source',
   'content_type',
@@ -110,9 +108,6 @@ export default defineCachedEventHandler(
       updated_at: (scrap.updated_at as string) || null,
       published_at: (scrap.published_at as string) || null,
       tags: publicTags(scrap.tags),
-      concept_tags: Array.isArray(scrap.concept_tags)
-        ? scrap.concept_tags
-        : null,
       type: (scrap.type as string) || null,
       source: (scrap.source as string) || null,
       content_type: (scrap.content_type as string) || null,

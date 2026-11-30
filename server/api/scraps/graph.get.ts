@@ -2,7 +2,7 @@
  * @file scraps/graph.get.ts
  * @description GET /api/scraps/graph. Slim scraps list for /threads and /tag/*:
  *   [{ id, title, summary (120 chars), content (80 chars, only when no title or
- *   summary), tags, concept_tags, created_at }], newest 500. The full scraps
+ *   summary), tags, created_at }], newest 500. The full scraps
  *   route returns whole rows (~3.5MB) and both pages SSR-serialized all of it into
  *   their HTML payload. Reads Supabase (env SUPABASE_URL, SUPABASE_KEY).
  *   Cached 10 min. Returns [] without creds; throws 502 on a query error.
@@ -27,7 +27,7 @@ export default defineCachedEventHandler(
     const { data, error } = await supabase
       .from('scraps')
       .select(
-        'id, scrap_id, source, title, summary, content, tags, concept_tags, created_at'
+        'id, scrap_id, source, title, summary, content, tags, created_at'
       )
       // Privacy gate: only scraps I marked shared are public.
       .eq('shared', true)
@@ -51,7 +51,6 @@ export default defineCachedEventHandler(
         content:
           title || s.summary ? null : String(s.content || '').slice(0, 80),
         tags: publicTags(s.tags),
-        concept_tags: Array.isArray(s.concept_tags) ? s.concept_tags : [],
         created_at: s.created_at,
       }
     })

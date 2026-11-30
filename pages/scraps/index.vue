@@ -9,7 +9,7 @@
     - The full ~3.4MB row set is fetched on SSR and rides along in the page
       payload. The 1h API cache exists because uncached pulls blew the
       Supabase egress quota (see the note in scraps.get.ts).
-    - Only `tags` link to /scraps/tag/*; `concept_tags` are shown, not linked.
+    - `tags` link to /scraps/tag/*.
 -->
 <script setup lang="ts">
 import { computed } from 'vue'
@@ -27,7 +27,6 @@ interface Scrap {
   updated_at: string | null
   published_at: string | null
   tags: string[] | null
-  concept_tags: string[] | null
   type: string | null
   source: string | null
   content_type: string | null
@@ -175,9 +174,9 @@ useHead({
             <span>{{ formatDate(scrap.created_at) || 'unknown' }}</span>
           </div>
 
-          <!-- Row 2: Tags + Concept tags -->
+          <!-- Row 2: Tags -->
           <div
-            v-if="scrap.tags?.length || scrap.concept_tags?.length"
+            v-if="scrap.tags?.length"
             class="flex flex-wrap gap-1"
           >
             <NuxtLink
@@ -188,13 +187,6 @@ useHead({
             >
               {{ tag }}
             </NuxtLink>
-            <span
-              v-for="tag in scrap.concept_tags"
-              :key="tag"
-              class="hidden xl:inline px-1 bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300 opacity-50 italic"
-            >
-              {{ tag }}
-            </span>
           </div>
 
           <!-- Row 3: Additional metadata (lg+ only) -->

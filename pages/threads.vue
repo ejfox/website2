@@ -53,13 +53,10 @@ const posts = shallowRef([]) // published posts
 const scraps = shallowRef([]) // scraps with at least one usable tag
 
 // Strings only (the scraps API can hand back nulls/objects), deduped so a tag
-// in both `tags` and `concept_tags` doesn't count or link twice.
+// listed twice in `tags` doesn't count or link twice.
 const tagsOf = (item) => [
   ...new Set(
-    [
-      ...(item.tags || item.metadata?.tags || []),
-      ...(item.concept_tags || []),
-    ].filter(
+    (item.tags || item.metadata?.tags || []).filter(
       (t) =>
         typeof t === 'string' && !BLACKLISTED_TAGS.includes(t.toLowerCase())
     )
