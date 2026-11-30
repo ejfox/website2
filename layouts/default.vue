@@ -76,10 +76,13 @@ const linkClasses =
       <!-- ── Mobile nav ─────────── -->
       <nav
         v-if="!isStatsSimple"
-        class="layout-mobile-nav md:hidden print:hidden px-4 py-3 font-mono text-sm flex flex-wrap gap-x-3 gap-y-1 items-baseline"
+        class="layout-mobile-nav md:hidden print:hidden px-2 py-2 font-mono text-xs flex flex-wrap gap-x-2 gap-y-1 items-baseline"
       >
         <span class="inline-flex items-baseline gap-1">
-          <NuxtLink to="/" class="font-bold text-zinc-800 dark:text-zinc-200">
+          <NuxtLink
+            to="/"
+            class="py-1.5 font-bold text-zinc-800 dark:text-zinc-200"
+          >
             EJ Fox
           </NuxtLink>
           <PaperclipStatus />
@@ -88,7 +91,7 @@ const linkClasses =
           <NuxtLink
             v-if="item.href !== '/'"
             :to="item.href"
-            class="text-zinc-500 dark:text-zinc-400"
+            class="py-1.5 text-zinc-500 dark:text-zinc-400"
             :class="{ '!text-zinc-900 dark:!text-zinc-100': item.cta }"
             :data-umami-event="item.umamiEvent"
             data-umami-event-location="mobile-nav"

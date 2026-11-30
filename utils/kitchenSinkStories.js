@@ -881,6 +881,28 @@ export const stories = {
       },
     },
   ],
+  PassageCard: [
+    {
+      name: 'photo',
+      props: {
+        passage: {
+          id: 44654306,
+          title: '',
+          sourceUrl: '',
+          date: '2026-03-23',
+          type: 'Image',
+          thumb:
+            'https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI0NDY1NDMwNi9vcmlnaW5hbF8zZmQyNjU5Y2YzNzE4ZjFjZDZhYTljMTNkMTRmZjJmOC5wbmciLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjEyMDAsImhlaWdodCI6MTIwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sImpwZWciOnsicXVhbGl0eSI6NzV9LCJyb3RhdGUiOm51bGx9fQ==',
+          large:
+            'https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI0NDY1NDMwNi9vcmlnaW5hbF8zZmQyNjU5Y2YzNzE4ZjFjZDZhYTljMTNkMTRmZjJmOC5wbmciLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjE4MDAsImhlaWdodCI6MTgwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sImpwZWciOnsicXVhbGl0eSI6NzV9LCJyb3RhdGUiOm51bGx9fQ==',
+          width: 1138,
+          height: 1294,
+          text: '',
+          arenaUrl: 'https://www.are.na/block/44654306',
+        },
+      },
+    },
+  ],
   ReadingSparklines: [
     {
       name: 'default',

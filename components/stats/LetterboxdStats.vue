@@ -224,7 +224,7 @@ const renderStars = (rating: number | null) => {
           :href="film.letterboxdUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="row-hover-xs"
+          class="group flex items-baseline justify-between gap-2 text-xs py-0.5 hover:bg-zinc-50 dark:hover:bg-zinc-900/40 transition-colors"
         >
           <div class="flex-1 min-w-0">
             <div
@@ -276,7 +276,7 @@ const renderStars = (rating: number | null) => {
           :href="film.letterboxdUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="row-hover-xs-centered"
+          class="group flex items-center justify-between gap-2 text-xs py-0.5 hover:bg-zinc-50 dark:hover:bg-zinc-900/40 transition-colors"
         >
           <div
             class="truncate"

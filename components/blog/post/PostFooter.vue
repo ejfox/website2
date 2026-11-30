@@ -91,12 +91,11 @@ defineProps<{
 }
 
 .post-footer__label {
-  @apply font-mono;
+  @apply font-mono text-zinc-500;
   font-size: 0.6875rem;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  opacity: 0.5;
   margin: 0 0 0.75rem;
 }
 
@@ -128,10 +127,9 @@ defineProps<{
 }
 
 .post-footer__date {
-  @apply font-mono;
+  @apply font-mono text-zinc-500;
   font-size: 0.6875rem;
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
-  opacity: 0.45;
 }
 </style>

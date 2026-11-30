@@ -236,7 +236,7 @@ const lastUpdated = computed(() => {
 
     <!-- ── Traffic quality ──────────────── -->
     <div>
-      <h4 class="section-label-tracked">WEBSITE TRAFFIC QUALITY</h4>
+      <StatsSectionHeader title="WEBSITE TRAFFIC QUALITY" />
       <div class="space-y-2">
         <div class="flex items-center justify-between text-xs">
           <span class="text-zinc-500 uppercase tracking-wider text-xs">

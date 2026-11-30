@@ -13,16 +13,71 @@
     - Book fields live under metadata['kindle-sync'], not top-level.
 -->
 <script setup>
+import arenaReadings from '~/data/arena-readings.json'
 // ── Setup + data ────────────────────────────────────────────
 const { tocTarget } = useTOC()
-const { revealContainer: booksReveal } = useScrollReveal({
-  selector: ':scope > a',
-  staggerDelay: 12,
-  translateY: 3,
-  duration: 150,
-})
 
 const { data: books, pending, error } = await useFetch('/api/reading')
+
+// Passages marked in paperbacks, papers and on screen (Are.na "Readings").
+// Static file refreshed by scripts/build/fetch-arena-readings.mjs at prebuild.
+const passages = arenaReadings.passages
+
+// ── Timeline: books (by last annotation) and passages, newest first, by year ──
+function bookDate(book) {
+  return String(
+    book.metadata?.['kindle-sync']?.lastAnnotatedDate ||
+      book.metadata?.date ||
+      ''
+  ).slice(0, 10)
+}
+
+const timeline = computed(() => {
+  const items = passages.map((p) => ({
+    kind: 'passage',
+    key: `p-${p.id}`,
+    date: p.date,
+    passage: p,
+  }))
+  for (const book of books.value || []) {
+    items.push({
+      kind: 'book',
+      key: `b-${book.slug}`,
+      date: bookDate(book),
+      book,
+    })
+  }
+  items.sort((a, b) => b.date.localeCompare(a.date))
+  const years = []
+  for (const item of items) {
+    let year = item.date.slice(0, 4)
+    if (!year) year = 'Undated'
+    let group = years[years.length - 1]
+    if (!group || group.year !== year) {
+      group = { year, items: [], books: 0, passages: 0 }
+      years.push(group)
+    }
+    group.items.push(item)
+    if (item.kind === 'book') group.books++
+    else group.passages++
+  }
+  return years
+})
+
+function counted(n, word) {
+  if (n === 1) return `1 ${word}`
+  return `${n} ${word}s`
+}
+
+function yearCounts(group) {
+  const parts = []
+  if (group.books) parts.push(counted(group.books, 'book'))
+  if (group.passages) parts.push(counted(group.passages, 'passage'))
+  return parts.join(' · ')
+}
+let newestPassage = ''
+// Noon, so formatDate's local-time parse can't slip it to the day before.
+if (passages.length) newestPassage = `${passages[0].date}T12:00:00`
 
 const booksGridClass = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'
 const bookCardClass = 'interactive-card group block'
@@ -47,6 +102,7 @@ const lastUpdated = computed(() => {
         book.metadata?.['kindle-sync']?.lastAnnotatedDate || book.metadata?.date
     )
     .filter(Boolean)
+    .concat([newestPassage])
     // Plain string sort: correct for ISO dates, so the last entry is newest.
     .sort()
 
@@ -133,14 +189,16 @@ function formatDate(dateString) {
 
 <template>
   <div class="min-h-screen pt-8">
-    <div class="px-4 md:px-8 xl:px-16" style="max-width: 65ch">
-      <header class="section-spacing-lg">
+    <div class="px-4 md:px-8 max-w-4xl">
+      <header class="section-spacing-lg max-w-prose">
         <div class="mono-xs text-secondary mb-2 tabular">
           <span>READING</span>
           <span class="mx-2 text-divider">·</span>
           <span>{{ books?.length || 0 }} BOOKS</span>
           <span class="mx-2 text-divider">·</span>
           <span>{{ totalHighlights }} HIGHLIGHTS</span>
+          <span class="mx-2 text-divider">·</span>
+          <span>{{ passages.length }} PASSAGES</span>
         </div>
         <h1
           class="font-serif text-3xl font-normal mb-2"
@@ -154,16 +212,25 @@ function formatDate(dateString) {
 
         <div v-if="books" class="mt-4 mono-xs text-muted tabular">
           <span>UPDATED: {{ lastUpdated }}</span>
-          <span class="mx-2 text-divider">·</span>
-          <span>SOURCES: Kindle sync metadata</span>
-        </div>
-
-        <div v-if="books?.length" class="mt-8">
-          <ReadingSparklines :books="books" />
         </div>
       </header>
 
-      <!-- ── Book grid ─────────── -->
+      <!-- ── Timeline: books and passages by year, newest first ─────────── -->
+      <div
+        class="rule-dotted-b pb-2 mb-8 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"
+      >
+        <h2 class="font-mono text-2xs uppercase tracking-[0.2em] text-zinc-500">
+          By year
+        </h2>
+        <span class="font-mono text-3xs text-zinc-500 tabular-nums">
+          {{ books?.length || 0 }} books, {{ totalHighlights }} highlights
+          (Kindle) ·
+          <a :href="arenaReadings.channel" class="hover:text-zinc-300"
+            >{{ passages.length }} passages (Are.na)</a
+          >
+        </span>
+      </div>
+
       <div v-if="pending" :class="booksGridClass">
         <div v-for="i in 6" :key="i" class="animate-pulse">
           <div
@@ -181,67 +248,98 @@ function formatDate(dateString) {
         </p>
       </div>
 
-      <div v-else-if="books?.length" ref="booksReveal" :class="booksGridClass">
-        <NuxtLink
-          v-for="book in books"
-          :key="book.slug"
-          :to="`/reading/${book.slug}`"
-          :class="bookCardClass"
-        >
-          <div class="aspect-[3/4] mb-4 flex items-center justify-center">
-            <img
-              v-if="book.metadata?.['kindle-sync']?.bookImageUrl"
-              :src="book.metadata['kindle-sync'].bookImageUrl"
-              :alt="`Cover of ${
-                book.metadata['kindle-sync']?.title || book.title
-              }`"
-              :class="bookCoverClass"
-            />
-            <div
-              v-else
-              class="text-zinc-500 dark:text-zinc-600 text-center p-4"
-            >
-              <div class="text-2xl mb-2">📖</div>
-              <div class="text-sm">No Cover</div>
-            </div>
-          </div>
-
-          <div class="stack-2">
-            <h3 :class="bookTitleClass" style="letter-spacing: -0.01em">
-              {{ book.metadata?.['kindle-sync']?.title || book.title }}
+      <template v-else>
+        <section v-for="group in timeline" :key="group.year" class="mb-16">
+          <div class="flex items-baseline gap-4 mb-6">
+            <h3 class="font-mono text-lg tabular-nums text-primary">
+              {{ group.year }}
             </h3>
-            <p class="font-serif text-sm text-secondary">
-              {{ book.metadata?.['kindle-sync']?.author }}
-            </p>
-
-            <div
-              v-if="book.randomHighlight"
-              class="font-serif text-xs text-muted italic line-clamp-3"
-            >
-              "{{ book.randomHighlight }}"
-            </div>
-
-            <div class="flex-between mono-xs text-secondary tabular">
-              <span v-if="book.metadata?.['kindle-sync']?.highlightsCount">
-                {{ book.metadata['kindle-sync'].highlightsCount }}
-                highlights
-              </span>
-              <span v-if="book.metadata?.['kindle-sync']?.lastAnnotatedDate">
-                {{ formatDate(book.metadata['kindle-sync'].lastAnnotatedDate) }}
-              </span>
-            </div>
+            <span class="font-mono text-3xs text-zinc-500 tabular-nums">
+              {{ yearCounts(group) }}
+            </span>
           </div>
-        </NuxtLink>
-      </div>
+          <div class="reading-grid">
+            <template v-for="item in group.items" :key="item.key">
+              <ReadingPassageCard
+                v-if="item.kind === 'passage'"
+                :passage="item.passage"
+              />
+              <NuxtLink
+                v-else
+                :to="`/reading/${item.book.slug}`"
+                :class="bookCardClass"
+              >
+                <div class="aspect-[3/4] mb-4 flex items-center justify-center">
+                  <img
+                    v-if="item.book.metadata?.['kindle-sync']?.bookImageUrl"
+                    :src="item.book.metadata['kindle-sync'].bookImageUrl"
+                    :alt="`Cover of ${
+                      item.book.metadata['kindle-sync']?.title ||
+                      item.book.title
+                    }`"
+                    :class="bookCoverClass"
+                  />
+                  <div v-else class="text-zinc-500 text-center p-4">
+                    <div class="text-2xl mb-2">📖</div>
+                    <div class="text-sm">No Cover</div>
+                  </div>
+                </div>
 
-      <div v-else class="center-empty">
-        <div class="mono-xs text-secondary section-spacing-lg">NO_DATA</div>
-        <h2 class="font-serif text-xl text-primary section-spacing-sm">
-          No Books Found
-        </h2>
-        <p class="font-serif text-base text-secondary">
-          No reading notes have been processed yet.
-        </p>
+                <div class="stack-2">
+                  <h3 :class="bookTitleClass" style="letter-spacing: -0.01em">
+                    {{
+                      item.book.metadata?.['kindle-sync']?.title ||
+                      item.book.title
+                    }}
+                  </h3>
+                  <p class="font-serif text-sm text-secondary">
+                    {{ item.book.metadata?.['kindle-sync']?.author }}
+                  </p>
+
+                  <div
+                    v-if="item.book.randomHighlight"
+                    class="font-serif text-xs text-muted italic line-clamp-3"
+                  >
+                    "{{ item.book.randomHighlight }}"
+                  </div>
+
+                  <div
+                    class="flex items-center justify-between gap-2 mono-xs text-secondary tabular"
+                  >
+                    <span
+                      v-if="
+                        item.book.metadata?.['kindle-sync']?.highlightsCount
+                      "
+                    >
+                      {{ item.book.metadata['kindle-sync'].highlightsCount }}
+                      highlights
+                    </span>
+                    <span
+                      v-if="
+                        item.book.metadata?.['kindle-sync']?.lastAnnotatedDate
+                      "
+                    >
+                      {{
+                        formatDate(
+                          item.book.metadata['kindle-sync'].lastAnnotatedDate
+                        )
+                      }}
+                    </span>
+                  </div>
+                </div>
+              </NuxtLink>
+            </template>
+          </div>
+        </section>
+      </template>
+
+      <div v-if="books?.length" class="mt-8">
+        <div
+          class="rule-dotted-b pb-2 mb-6 font-mono text-2xs uppercase tracking-[0.2em] text-zinc-500"
+        >
+          Kindle library
+        </div>
+        <ReadingSparklines :books="books" />
       </div>
     </div>
 
@@ -258,7 +356,7 @@ function formatDate(dateString) {
           <!-- Currently reading (most recently annotated) -->
           <div v-if="currentlyReading" class="space-y-1">
             <div
-              class="font-mono text-3xs text-zinc-600 uppercase tracking-wider"
+              class="font-mono text-3xs text-zinc-500 uppercase tracking-wider"
             >
               Last Read
             </div>
@@ -307,7 +405,7 @@ function formatDate(dateString) {
 
           <div v-if="topHighlighted.length > 0">
             <div
-              class="font-mono text-3xs text-zinc-600 uppercase tracking-wider mb-1"
+              class="font-mono text-3xs text-zinc-500 uppercase tracking-wider mb-1"
             >
               Most Highlighted
             </div>
@@ -325,7 +423,7 @@ function formatDate(dateString) {
                     )?.slice(0, 25)
                   }}
                 </span>
-                <span class="text-zinc-600 whitespace-nowrap">
+                <span class="text-zinc-500 whitespace-nowrap">
                   {{ book.metadata?.['kindle-sync']?.highlightsCount }}
                 </span>
               </NuxtLink>
@@ -338,6 +436,22 @@ function formatDate(dateString) {
 </template>
 
 <style scoped>
+.reading-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem 1.5rem;
+  align-items: start;
+}
+@media (min-width: 640px) {
+  .reading-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .reading-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;

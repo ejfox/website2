@@ -435,6 +435,6 @@ onMounted(() => {
 
 /* Link to a project's case study, under the title: one plain line. */
 .project-case-study-link {
-  @apply inline-block mb-8 font-serif underline underline-offset-2;
+  @apply block w-fit mb-8 font-serif underline underline-offset-2;
 }
 </style>

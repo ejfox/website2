@@ -38,7 +38,7 @@ const contextTag = computed(() => {
       label: 'collaborative',
       class: 'text-zinc-500 dark:text-zinc-300',
     },
-    personal: { label: 'personal', class: 'text-zinc-500 dark:text-zinc-600' },
+    personal: { label: 'personal', class: 'text-zinc-500' },
   }
   return map[c] || map.personal
 })
@@ -238,13 +238,13 @@ const toggleHeroVideo = () => {
             </span>
             <span
               v-if="aiInvolvement"
-              class="uppercase tracking-wider text-zinc-500 dark:text-zinc-600"
+              class="uppercase tracking-wider text-zinc-500"
             >
               {{ aiInvolvement }}
             </span>
             <span
               v-if="project.metadata?.draft"
-              class="uppercase tracking-wider text-zinc-500 dark:text-zinc-600"
+              class="uppercase tracking-wider text-zinc-500"
             >
               draft
             </span>
