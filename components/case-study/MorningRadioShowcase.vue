@@ -10,7 +10,6 @@
 <script setup lang="ts">
 import { useIntersectionObserver } from '@vueuse/core'
 import {
-  STAGES,
   CAST,
   BEATS,
   MONTHS,
@@ -94,12 +93,10 @@ function scrub(e: MouseEvent) {
 }
 
 // ── reveal-on-scroll: each figure animates once when it enters ──
-const pipeEl = ref<HTMLElement | null>(null)
 const scoreEl = ref<HTMLElement | null>(null)
 const runEl = ref<HTMLElement | null>(null)
-const seen = reactive({ pipe: false, score: false, run: false })
+const seen = reactive({ score: false, run: false })
 for (const [el, key] of [
-  [pipeEl, 'pipe'],
   [scoreEl, 'score'],
   [runEl, 'run'],
 ] as const) {
@@ -192,15 +189,10 @@ const duckPath = DUCK_OPEN.filter(([t, v]) => v !== null && t <= 12)
         </p>
       </div>
       <ul class="mr-cast">
-        <li v-for="c in CAST" :key="c.id">
-          <p class="mb-1" style="color: var(--body)">
-            <span style="color: var(--ink)">{{ c.name }}</span
-            >.
-            <span>{{ c.role }}</span>
-          </p>
-          <p class="text-sm italic text-zinc-700 dark:text-zinc-300">
-            “{{ c.line }}”
-          </p>
+        <li v-for="c in CAST" :key="c.id" class="mr-member">
+          <p class="mr-member-name">{{ c.name }}</p>
+          <p class="mr-member-role">{{ c.role }}</p>
+          <p class="mr-member-line">“{{ c.line }}”</p>
         </li>
       </ul>
       <p class="mr-prose">
@@ -286,7 +278,7 @@ const duckPath = DUCK_OPEN.filter(([t, v]) => v !== null && t <= 12)
     </section>
 
     <!-- ── 4. how it worked ── -->
-    <section ref="pipeEl" class="mr-sec" aria-labelledby="mr-pipe">
+    <section class="mr-sec" aria-labelledby="mr-pipe">
       <div class="mr-prose">
         <h2 id="mr-pipe" class="heading-2 mb-4">How a morning got made</h2>
         <p>
@@ -298,23 +290,7 @@ const duckPath = DUCK_OPEN.filter(([t, v]) => v !== null && t <= 12)
           stories make the cut.
         </p>
       </div>
-      <ol class="mr-pipe" :class="{ 'is-in': seen.pipe }">
-        <li
-          v-for="(s, i) in STAGES"
-          :key="s.name"
-          :class="[`k-${s.kind}`, { 'is-broke': s.broke }]"
-          :style="{ transitionDelay: `${i * 90}ms` }"
-        >
-          <span class="mr-pipe-name">{{ s.name }}</span>
-          <span class="mr-pipe-what text-sm text-zinc-600 dark:text-zinc-400">{{
-            s.what
-          }}</span>
-        </li>
-      </ol>
-      <p class="text-sm text-zinc-500 mt-3 mr-prose">
-        A heavy line means a language model. Dashed means it later broke without
-        telling me. More on that below.
-      </p>
+      <CaseStudyMorningRadioRoute />
     </section>
 
     <section ref="scoreEl" class="mr-sec" aria-labelledby="mr-score">
@@ -515,6 +491,16 @@ const duckPath = DUCK_OPEN.filter(([t, v]) => v !== null && t <= 12)
       <p class="text-sm text-zinc-500 mt-8">
         176 episodes, 30 hours, January 1 to November 1, 2026.
       </p>
+      <p class="text-sm text-zinc-500 mt-2">
+        <NuxtLink
+          to="/consulting"
+          class="underline underline-offset-4"
+          data-umami-event="project-hire-cta"
+          data-umami-event-location="case-study-morning-radio"
+          data-umami-event-project="morning-radio"
+          >Let’s talk</NuxtLink
+        >
+      </p>
     </section>
   </article>
 </template>
@@ -523,22 +509,34 @@ const duckPath = DUCK_OPEN.filter(([t, v]) => v !== null && t <= 12)
 .mr {
   --ink: theme('colors.zinc.900');
   --body: theme('colors.zinc.700');
+  --mute: theme('colors.zinc.500');
   --dim: theme('colors.zinc.300');
   --hair: theme('colors.zinc.200');
+  --track: 0;
 }
 :global(.dark) .mr {
   --ink: theme('colors.zinc.100');
   --body: theme('colors.zinc.300');
+  --mute: theme('colors.zinc.400');
   --dim: theme('colors.zinc.700');
   --hair: theme('colors.zinc.800');
+  --track: 0.015em;
 }
 @media (prefers-color-scheme: dark) {
   .mr {
     --ink: theme('colors.zinc.100');
     --body: theme('colors.zinc.300');
+    --mute: theme('colors.zinc.400');
     --dim: theme('colors.zinc.700');
     --hair: theme('colors.zinc.800');
+    --track: 0.015em;
   }
+}
+/* light-on-dark serif reads tight; open it up a touch (body copy only) */
+.mr p,
+.mr li,
+.mr blockquote {
+  letter-spacing: var(--track);
 }
 .mr figcaption {
   font-family: Georgia, serif;
@@ -560,7 +558,10 @@ const duckPath = DUCK_OPEN.filter(([t, v]) => v !== null && t <= 12)
   color: var(--body);
 }
 .mr-sec {
-  padding: 3rem 0;
+  padding: 4rem 0;
+}
+.mr-sec h2 {
+  margin-bottom: 1.75rem !important;
 }
 .mr-prose {
   max-width: 65ch;
@@ -591,13 +592,42 @@ p.mr-prose {
 .mr-cast {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.25rem 2.5rem;
-  margin: 1.5rem 0 2rem;
+  gap: 2.75rem 3.5rem;
+  margin: 3rem 0 3.5rem;
+  max-width: 62rem;
 }
 @media (min-width: 768px) {
   .mr-cast {
     grid-template-columns: 1fr 1fr;
   }
+}
+.mr-member {
+  border-top: 1px solid var(--hair);
+  padding-top: 1rem;
+}
+.mr-member p {
+  text-indent: 0;
+  margin: 0;
+}
+.mr-member-name {
+  font-size: 1.25rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.mr-member-role {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--mute);
+  margin-top: 0.25rem !important;
+  max-width: 40ch;
+}
+.mr-member-line {
+  font-style: italic;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--body);
+  margin-top: 0.875rem !important;
+  max-width: 40ch;
 }
 
 /* player */
@@ -664,43 +694,6 @@ p.mr-prose {
   font-style: italic;
   color: theme('colors.zinc.500');
   margin-bottom: 0.15rem;
-}
-
-/* pipeline */
-.mr-pipe {
-  display: grid;
-  grid-template-columns: 1fr;
-  margin-top: 1.5rem;
-}
-@media (min-width: 640px) {
-  .mr-pipe {
-    grid-template-columns: 1fr 1fr;
-    column-gap: 2.5rem;
-  }
-}
-.mr-pipe li {
-  display: flex;
-  flex-direction: column;
-  padding: 0.55rem 0 0.55rem 0.9rem;
-  border-left: 1px solid var(--dim);
-  opacity: 0;
-  transform: translateX(-6px);
-  transition:
-    opacity 0.5s,
-    transform 0.5s;
-}
-.mr-pipe.is-in li {
-  opacity: 1;
-  transform: none;
-}
-.mr-pipe li.k-llm {
-  border-left: 3px solid var(--ink);
-}
-.mr-pipe li.is-broke {
-  border-left-style: dashed;
-}
-.mr-pipe-name {
-  color: var(--ink);
 }
 
 /* score */
@@ -875,10 +868,6 @@ p.mr-prose {
   .mr-month-bar,
   .mr-music,
   .mr-note {
-    transform: none;
-  }
-  .mr-pipe li {
-    opacity: 1;
     transform: none;
   }
 }

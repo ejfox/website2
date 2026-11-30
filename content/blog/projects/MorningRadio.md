@@ -5,8 +5,9 @@ date: 2025-08-10T00:00:00-04:00
 category: "Apps"
 featured: false
 modified: 2025-08-13T11:26:19-04:00
-tech: ["Swift", "iOS", "Audio Streaming", "Mobile UX"]
-state: doing
+tech: ["Swift", "iOS", "Audio Streaming", "Mobile UX", "TypeScript", "Piper TTS", "ffmpeg"]
+state: evolved
+case-study: /case-study/morning-radio
 ai-involvement: ai-assisted
 tags:
   - ios
@@ -24,3 +25,18 @@ The goal was to repurpose the tik-tok style endless vertical scroll but instead 
 ![The morning audio briefing — a generated "Morning Radio" segment with scrubber and skip controls](https://res.cloudinary.com/ejf/image/upload/projects/morning-radio/player.png)
 
 I even experimented (unsuccessfully) with creating a home screen widget.
+
+## Then it became a radio station
+
+In 2026 the audio briefing grew into its own show. Every morning a program on my server collected the river gauges, the weather, the ships on the Hudson and the links I'd saved, wrote a script, and handed it to nine synthetic voices. It ran 176 episodes, from New Year's Day to November 1.
+
+```mermaid
+flowchart LR
+  A[15 sources] --> B[Curate]
+  B --> C[Language model drafts and polishes]
+  C --> D[Fact-check and music director]
+  D --> E[Nine voices and an ffmpeg mix]
+  E --> F[Published]
+```
+
+The whole story, with a clip you can play: [Morning Radio](/case-study/morning-radio).
