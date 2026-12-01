@@ -190,46 +190,22 @@ function formatDate(dateString) {
 <template>
   <div class="min-h-screen pt-8">
     <div class="px-4 md:px-8 max-w-4xl">
-      <header class="section-spacing-lg max-w-prose">
-        <div class="mono-xs text-secondary mb-2 tabular">
-          <span>READING</span>
-          <span class="mx-2 text-divider">·</span>
-          <span>{{ books?.length || 0 }} BOOKS</span>
-          <span class="mx-2 text-divider">·</span>
-          <span>{{ totalHighlights }} HIGHLIGHTS</span>
-          <span class="mx-2 text-divider">·</span>
-          <span>{{ passages.length }} PASSAGES</span>
-        </div>
+      <header class="rule-dotted-b pb-4 mb-8">
         <h1
           class="font-serif text-3xl font-normal mb-2"
           style="letter-spacing: -0.02em"
         >
-          Reading Collection
+          Reading
         </h1>
-        <p class="font-serif text-base text-secondary">
-          Books, highlights, and notes from my digital library.
+        <p class="mono-xs text-muted tabular">
+          {{ books?.length || 0 }} books · {{ totalHighlights }} highlights ·
+          <a :href="arenaReadings.channel" class="hover:text-zinc-300"
+            >{{ passages.length }} passages</a
+          >
         </p>
-
-        <div v-if="books" class="mt-4 mono-xs text-muted tabular">
-          <span>UPDATED: {{ lastUpdated }}</span>
-        </div>
       </header>
 
       <!-- ── Timeline: books and passages by year, newest first ─────────── -->
-      <div
-        class="rule-dotted-b pb-2 mb-8 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"
-      >
-        <h2 class="font-mono text-2xs uppercase tracking-[0.2em] text-zinc-500">
-          By year
-        </h2>
-        <span class="font-mono text-3xs text-zinc-500 tabular-nums">
-          {{ books?.length || 0 }} books, {{ totalHighlights }} highlights
-          (Kindle) ·
-          <a :href="arenaReadings.channel" class="hover:text-zinc-300"
-            >{{ passages.length }} passages (Are.na)</a
-          >
-        </span>
-      </div>
 
       <div v-if="pending" :class="booksGridClass">
         <div v-for="i in 6" :key="i" class="animate-pulse">
