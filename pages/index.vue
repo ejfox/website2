@@ -286,6 +286,17 @@ usePageSeo({
   display: inline;
 }
 
+/* A preview is a glance, never a target: let the pointer pass straight
+   through it to the links it covers, and kill the fade-out so the old card
+   is gone the instant the next one opens (no stacked cards). */
+.made-tip {
+  pointer-events: none;
+}
+
+.made-tip.v-popper__popper--hidden {
+  transition: none;
+}
+
 .made-tip .v-popper__inner {
   @apply bg-surface text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-800;
   border-radius: 0;
