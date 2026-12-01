@@ -36,11 +36,18 @@ const layout = computed(() => {
     const p0 = pts[i]
     if (one || p1[1] === p0[1]) return { p0, p1, c0: p0, c1: p1 }
     const out = (x: number) => x + colW * 0.42 * (Math.sign(x - W / 2) || 1)
-    return { p0, p1, c0: [out(p0[0]), p0[1]] as [number, number], c1: [out(p1[0]), p1[1]] as [number, number] }
+    return {
+      p0,
+      p1,
+      c0: [out(p0[0]), p0[1]] as [number, number],
+      c1: [out(p1[0]), p1[1]] as [number, number],
+    }
   })
   const d =
     `M${pts[0].join(' ')}` +
-    legs.map((l) => ` C${l.c0.join(' ')} ${l.c1.join(' ')} ${l.p1.join(' ')}`).join('')
+    legs
+      .map((l) => ` C${l.c0.join(' ')} ${l.c1.join(' ')} ${l.p1.join(' ')}`)
+      .join('')
   const H = (rows - 1) * rowH + (one ? 96 : 176)
   return { W, H, one, colW, pts, legs, d }
 })
@@ -49,14 +56,20 @@ const layout = computed(() => {
 const t = ref(0) // 0..n-1, position along the route in legs
 const LOOP = 26 // seconds for one trip
 const bez = (a: number, b: number, c: number, e: number, u: number) =>
-  (1 - u) ** 3 * a + 3 * (1 - u) ** 2 * u * b + 3 * (1 - u) * u ** 2 * c + u ** 3 * e
+  (1 - u) ** 3 * a +
+  3 * (1 - u) ** 2 * u * b +
+  3 * (1 - u) * u ** 2 * c +
+  u ** 3 * e
 const dot = computed(() => {
   const L = layout.value
   if (!L.legs.length) return [0, 0]
   const i = Math.min(Math.floor(t.value), L.legs.length - 1)
   const u = t.value - i
   const { p0, p1, c0, c1 } = L.legs[i]
-  return [bez(p0[0], c0[0], c1[0], p1[0], u), bez(p0[1], c0[1], c1[1], p1[1], u)]
+  return [
+    bez(p0[0], c0[0], c1[0], p1[0], u),
+    bez(p0[1], c0[1], c1[1], p1[1], u),
+  ]
 })
 const active = computed(() => Math.round(t.value) % n)
 
@@ -92,12 +105,24 @@ onMounted(() => {
          carries the same content in the server HTML for readers and crawlers -->
     <ol class="sr-only">
       <li v-for="s in STAGES" :key="`sr${s.name}`">
-        {{ s.name }}: {{ s.what }}.<template v-if="s.kind === 'llm'"> A language model.</template><template v-if="s.broke"> Later broke: {{ s.broke }}.</template>
+        {{ s.name }}: {{ s.what }}.<template v-if="s.kind === 'llm'">
+          A language model.</template
+        ><template v-if="s.broke"> Later broke: {{ s.broke }}.</template>
       </li>
     </ol>
-    <div ref="box" class="mrr-box" aria-hidden="true" :style="{ height: layout.W ? `${layout.H}px` : undefined }">
+    <div
+      ref="box"
+      class="mrr-box"
+      aria-hidden="true"
+      :style="{ height: layout.W ? `${layout.H}px` : undefined }"
+    >
       <template v-if="layout.W">
-        <svg :viewBox="`0 0 ${layout.W} ${layout.H}`" :width="layout.W" :height="layout.H" aria-hidden="true">
+        <svg
+          :viewBox="`0 0 ${layout.W} ${layout.H}`"
+          :width="layout.W"
+          :height="layout.H"
+          aria-hidden="true"
+        >
           <defs>
             <radialGradient id="mrr-hw">
               <stop offset="0" class="mrr-glow-ink" stop-opacity=".45" />
@@ -115,21 +140,55 @@ onMounted(() => {
           </defs>
           <path :d="layout.d" class="mrr-line" />
           <g
-            v-for="(s, i) in STAGES" :key="s.name"
-            class="mrr-node" :class="{ 'is-on': i === active, 'is-broke': s.broke, 'is-llm': s.kind === 'llm' }"
+            v-for="(s, i) in STAGES"
+            :key="s.name"
+            class="mrr-node"
+            :class="{
+              'is-on': i === active,
+              'is-broke': s.broke,
+              'is-llm': s.kind === 'llm',
+            }"
           >
-            <circle class="mrr-halo" :cx="layout.pts[i][0]" :cy="layout.pts[i][1]" r="26"
-              :fill="s.broke ? 'url(#mrr-hp)' : 'url(#mrr-hw)'" />
-            <circle class="mrr-dot" :cx="layout.pts[i][0]" :cy="layout.pts[i][1]" r="7.5" />
+            <circle
+              class="mrr-halo"
+              :cx="layout.pts[i][0]"
+              :cy="layout.pts[i][1]"
+              r="26"
+              :fill="s.broke ? 'url(#mrr-hp)' : 'url(#mrr-hw)'"
+            />
+            <circle
+              class="mrr-dot"
+              :cx="layout.pts[i][0]"
+              :cy="layout.pts[i][1]"
+              r="7.5"
+            />
           </g>
-          <circle class="mrr-tok" r="15" fill="url(#mrr-ht)" :cx="dot[0]" :cy="dot[1]" />
+          <circle
+            class="mrr-tok"
+            r="15"
+            fill="url(#mrr-ht)"
+            :cx="dot[0]"
+            :cy="dot[1]"
+          />
         </svg>
         <div
-          v-for="(s, i) in STAGES" :key="`l${i}`"
-          class="mrr-label" :class="{ 'is-one': layout.one, 'is-on': i === active }"
-          :style="layout.one
-            ? { left: `${layout.pts[i][0] + 26}px`, top: `${layout.pts[i][1] - 13}px`, right: '0' }
-            : { left: `${layout.pts[i][0] - layout.colW / 2 + 10}px`, top: `${layout.pts[i][1] + 26}px`, width: `${layout.colW - 20}px` }"
+          v-for="(s, i) in STAGES"
+          :key="`l${i}`"
+          class="mrr-label"
+          :class="{ 'is-one': layout.one, 'is-on': i === active }"
+          :style="
+            layout.one
+              ? {
+                  left: `${layout.pts[i][0] + 26}px`,
+                  top: `${layout.pts[i][1] - 13}px`,
+                  right: '0',
+                }
+              : {
+                  left: `${layout.pts[i][0] - layout.colW / 2 + 10}px`,
+                  top: `${layout.pts[i][1] + 26}px`,
+                  width: `${layout.colW - 20}px`,
+                }
+          "
         >
           <p class="mrr-name">{{ s.name }}</p>
           <p class="mrr-what">{{ s.what }}</p>
