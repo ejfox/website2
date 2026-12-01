@@ -6,7 +6,12 @@
  * Labels are HTML over the SVG so they wrap; the dot moves along the same geometry
  * computed here (no DOM path measuring), so SSR renders the static route.
  */
-import { useElementSize, useIntersectionObserver, useRafFn } from '@vueuse/core'
+import {
+  useElementSize,
+  useIntersectionObserver,
+  useMediaQuery,
+  useRafFn,
+} from '@vueuse/core'
 import { STAGES } from '~/data/morning-radio'
 
 const box = ref<HTMLElement | null>(null)
@@ -65,10 +70,19 @@ const visible = ref(false)
 useIntersectionObserver(box, ([e]) => {
   visible.value = !!e?.isIntersecting
 })
+// reactive, so turning reduced motion on or off mid-visit takes effect at once
+// (only read in a watcher, never in the template, so no hydration mismatch)
+const still = useMediaQuery('(prefers-reduced-motion: reduce)')
 onMounted(() => {
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (still) return
-  watch(visible, (v) => (v ? resume() : pause()), { immediate: true })
+  watch(
+    [visible, still],
+    ([v, s]) => {
+      if (v && !s) resume()
+      else pause()
+      if (s) t.value = 0
+    },
+    { immediate: true }
+  )
 })
 </script>
 
@@ -153,10 +167,26 @@ onMounted(() => {
     --dead: #ff277d;
   }
 }
+/* Reserve the drawn route's height before it's measured, so nothing jumps.
+   Container widths match the JS column breakpoints: 1 col below 600px,
+   3 cols to 860px, then 4. Heights = (rows - 1) * rowH + tail. */
+.mrr {
+  container-type: inline-size;
+}
 .mrr-box {
   position: relative;
   width: 100%;
-  min-height: 12rem;
+  min-height: 1240px;
+}
+@container (min-width: 600px) {
+  .mrr-box {
+    min-height: 764px;
+  }
+}
+@container (min-width: 860px) {
+  .mrr-box {
+    min-height: 568px;
+  }
 }
 .mrr-box svg {
   position: absolute;
