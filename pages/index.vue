@@ -204,6 +204,7 @@ usePageSeo({
               placement="top"
               popper-class="made-tip"
               :triggers="['hover', 'focus']"
+              :popper-triggers="[]"
               :delay="{ show: 50, hide: 0 }"
               :distance="10"
               :disabled="noHover || !previews[item.slug]?.excerpt"
