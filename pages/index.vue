@@ -204,6 +204,7 @@ usePageSeo({
               placement="top"
               popper-class="made-tip"
               :triggers="['hover', 'focus']"
+              :popper-triggers="[]"
               :delay="{ show: 50, hide: 0 }"
               :distance="10"
               :disabled="noHover || !previews[item.slug]?.excerpt"
@@ -284,6 +285,17 @@ usePageSeo({
 <style>
 .made-item {
   display: inline;
+}
+
+/* A preview is a glance, never a target: let the pointer pass straight
+   through it to the links it covers, and kill the fade-out so the old card
+   is gone the instant the next one opens (no stacked cards). */
+.made-tip {
+  pointer-events: none;
+}
+
+.made-tip.v-popper__popper--hidden {
+  transition: none;
 }
 
 .made-tip .v-popper__inner {
