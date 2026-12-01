@@ -69,9 +69,13 @@ export function usePageSeo(input: PageSeoInput) {
     () => unref(input.canonical) || new URL(route.path || '/', baseUrl).href
   )
 
-  const imageAlt = computed(
-    () => unref(input.imageAlt) || `${title.value} — EJ Fox`
-  )
+  // Most titles already end in "· EJ Fox"; only add the name when missing.
+  const imageAlt = computed(() => {
+    const explicit = unref(input.imageAlt)
+    if (explicit) return explicit
+    if (title.value.includes('EJ Fox')) return title.value
+    return `${title.value} — EJ Fox`
+  })
 
   useSeoMeta({
     title,
