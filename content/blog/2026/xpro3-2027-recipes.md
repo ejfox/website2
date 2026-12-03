@@ -1,7 +1,7 @@
 ---
 title: My 2027 Fujifilm X-Pro3 Recipes
 dek: In which I rebuild all seven custom slots on my camera, four black and white and three color, by rendering hundreds of variations through the camera itself
-date: 2026-12-03T16:00:00-05:00
+date: 2026-12-03T15:00:00-05:00
 tags:
   - photography
   - fujifilm
