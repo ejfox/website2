@@ -3922,6 +3922,194 @@
     }
   },
   {
+    "slug": "2026/xpro3-2027-recipes",
+    "title": "My 2027 Fujifilm X-Pro3 Recipes",
+    "date": "2026-12-03T21:00:00.000Z",
+    "type": "post",
+    "dek": "In which I rebuild all seven custom slots on my camera, four black and white and three color, by rendering hundreds of variations through the camera itself",
+    "tags": [
+      "photography",
+      "fujifilm",
+      "howto",
+      "gear"
+    ],
+    "toc": [
+      {
+        "text": "Seven slots for 2027",
+        "slug": "seven-slots-for-2027",
+        "level": "h2",
+        "children": []
+      },
+      {
+        "text": "How I picked them",
+        "slug": "how-i-picked-them",
+        "level": "h2",
+        "children": []
+      },
+      {
+        "text": "The palette",
+        "slug": "the-palette",
+        "level": "h2",
+        "children": [
+          {
+            "text": "C1 · Tri-X Pushed",
+            "slug": "c1--tri-x-pushed",
+            "level": "h3",
+            "children": []
+          },
+          {
+            "text": "C2 · Pan F",
+            "slug": "c2--pan-f",
+            "level": "h3",
+            "children": []
+          },
+          {
+            "text": "C3 · XP2",
+            "slug": "c3--xp2",
+            "level": "h3",
+            "children": []
+          },
+          {
+            "text": "C4 · EJ B+W",
+            "slug": "c4--ej-bw",
+            "level": "h3",
+            "children": []
+          },
+          {
+            "text": "C5 · Kodak Gold",
+            "slug": "c5--kodak-gold",
+            "level": "h3",
+            "children": []
+          },
+          {
+            "text": "C6 · Velvia 50",
+            "slug": "c6--velvia-50",
+            "level": "h3",
+            "children": []
+          },
+          {
+            "text": "C7 · Drugstore Print",
+            "slug": "c7--drugstore-print",
+            "level": "h3",
+            "children": []
+          }
+        ]
+      },
+      {
+        "text": "Using them",
+        "slug": "using-them",
+        "level": "h2",
+        "children": []
+      },
+      {
+        "text": "Thanks",
+        "slug": "thanks",
+        "level": "h2",
+        "children": []
+      }
+    ],
+    "metadata": {
+      "title": "My 2027 Fujifilm X-Pro3 Recipes",
+      "dek": "In which I rebuild all seven custom slots on my camera, four black and white and three color, by rendering hundreds of variations through the camera itself",
+      "date": "2026-12-03T21:00:00.000Z",
+      "tags": [
+        "photography",
+        "fujifilm",
+        "howto",
+        "gear"
+      ],
+      "words": 1183,
+      "images": 22,
+      "imageDetails": {
+        "total": 22,
+        "cloudinary": 22,
+        "withDimensions": 0
+      },
+      "links": 5,
+      "codeBlocks": 1,
+      "headers": {
+        "h2": 5
+      },
+      "toc": [
+        {
+          "text": "Seven slots for 2027",
+          "slug": "seven-slots-for-2027",
+          "level": "h2",
+          "children": []
+        },
+        {
+          "text": "How I picked them",
+          "slug": "how-i-picked-them",
+          "level": "h2",
+          "children": []
+        },
+        {
+          "text": "The palette",
+          "slug": "the-palette",
+          "level": "h2",
+          "children": [
+            {
+              "text": "C1 · Tri-X Pushed",
+              "slug": "c1--tri-x-pushed",
+              "level": "h3",
+              "children": []
+            },
+            {
+              "text": "C2 · Pan F",
+              "slug": "c2--pan-f",
+              "level": "h3",
+              "children": []
+            },
+            {
+              "text": "C3 · XP2",
+              "slug": "c3--xp2",
+              "level": "h3",
+              "children": []
+            },
+            {
+              "text": "C4 · EJ B+W",
+              "slug": "c4--ej-bw",
+              "level": "h3",
+              "children": []
+            },
+            {
+              "text": "C5 · Kodak Gold",
+              "slug": "c5--kodak-gold",
+              "level": "h3",
+              "children": []
+            },
+            {
+              "text": "C6 · Velvia 50",
+              "slug": "c6--velvia-50",
+              "level": "h3",
+              "children": []
+            },
+            {
+              "text": "C7 · Drugstore Print",
+              "slug": "c7--drugstore-print",
+              "level": "h3",
+              "children": []
+            }
+          ]
+        },
+        {
+          "text": "Using them",
+          "slug": "using-them",
+          "level": "h2",
+          "children": []
+        },
+        {
+          "text": "Thanks",
+          "slug": "thanks",
+          "level": "h2",
+          "children": []
+        }
+      ],
+      "type": "post",
+      "slug": "2026/xpro3-2027-recipes"
+    }
+  },
+  {
     "slug": "index",
     "title": "Index",
     "date": "2024-09-22T00:33:21.000Z",

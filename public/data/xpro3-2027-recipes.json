@@ -1,0 +1,233 @@
+{
+ "title": "EJ Fox's 2027 Fujifilm X-Pro3 film simulation palette",
+ "camera": "Fujifilm X-Pro3 (X-Trans IV). Should carry over to other X-Trans IV and V bodies; older bodies lack Classic Negative, Clarity and grain size.",
+ "made": "2026-12-03",
+ "license": "CC0, use them however you like",
+ "recipes": [
+  {
+   "slot": "C1",
+   "name": "TRI-X PUSHED",
+   "note": "Everyday B&W. Acros+Ye, punchy mids, tight strong grain.",
+   "settings": {
+    "Film Simulation": "Acros+Ye",
+    "Grain Effect": "Strong / Small",
+    "White Balance": "Auto",
+    "Dynamic Range": "DR200",
+    "Highlight": "+2",
+    "Shadow": "+4",
+    "Sharpness": "+2",
+    "High ISO NR": "0",
+    "Clarity": "0"
+   },
+   "rawji_flags": [
+    "--film-sim=acrosye",
+    "--dynamic-range=200",
+    "--grain=strong",
+    "--grain-size=small",
+    "--white-balance=auto",
+    "--wb-shift-r=0",
+    "--wb-shift-b=0",
+    "--highlights=2",
+    "--shadows=4",
+    "--sharpness=2",
+    "--nr=0",
+    "--clarity=0"
+   ]
+  },
+  {
+   "slot": "C2",
+   "name": "PAN F",
+   "note": "Clean and crisp. Acros+G, no grain, high contrast.",
+   "settings": {
+    "Film Simulation": "Acros+G",
+    "Grain Effect": "Off",
+    "White Balance": "Auto",
+    "Dynamic Range": "DR100",
+    "Highlight": "+3",
+    "Shadow": "+3",
+    "Sharpness": "+4",
+    "High ISO NR": "0",
+    "Clarity": "+3"
+   },
+   "rawji_flags": [
+    "--film-sim=acrosg",
+    "--dynamic-range=100",
+    "--grain=off",
+    "--white-balance=auto",
+    "--wb-shift-r=0",
+    "--wb-shift-b=0",
+    "--highlights=3",
+    "--shadows=3",
+    "--sharpness=4",
+    "--nr=0",
+    "--clarity=3"
+   ]
+  },
+  {
+   "slot": "C3",
+   "name": "XP2",
+   "note": "Clean and soft. Plain Acros, no grain, wide latitude.",
+   "settings": {
+    "Film Simulation": "Acros",
+    "Grain Effect": "Off",
+    "White Balance": "Auto",
+    "Dynamic Range": "DR200",
+    "Highlight": "-1",
+    "Shadow": "0",
+    "Sharpness": "+1",
+    "High ISO NR": "0",
+    "Clarity": "-1"
+   },
+   "rawji_flags": [
+    "--film-sim=acros",
+    "--dynamic-range=200",
+    "--grain=off",
+    "--white-balance=auto",
+    "--wb-shift-r=0",
+    "--wb-shift-b=0",
+    "--highlights=-1",
+    "--shadows=0",
+    "--sharpness=1",
+    "--nr=0",
+    "--clarity=-1"
+   ]
+  },
+  {
+   "slot": "C4",
+   "name": "EJ B+W",
+   "note": "Your hand-made recipe, unchanged from the camera.",
+   "settings": {
+    "Film Simulation": "Acros+R",
+    "Grain Effect": "Weak / Small",
+    "White Balance": "Auto",
+    "Dynamic Range": "DR100",
+    "Highlight": "+2",
+    "Shadow": "+2",
+    "Sharpness": "+1",
+    "High ISO NR": "0",
+    "Clarity": "0"
+   },
+   "rawji_flags": [
+    "--film-sim=acrosr",
+    "--dynamic-range=100",
+    "--grain=weak",
+    "--grain-size=small",
+    "--white-balance=auto",
+    "--wb-shift-r=0",
+    "--wb-shift-b=0",
+    "--highlights=2",
+    "--shadows=2",
+    "--sharpness=1",
+    "--nr=0",
+    "--clarity=0"
+   ]
+  },
+  {
+   "slot": "C5",
+   "name": "KODAK GOLD",
+   "note": "Warm negative, golden cast, soft grain. DR200.",
+   "settings": {
+    "Film Simulation": "Classic Negative",
+    "Grain Effect": "Weak / Large",
+    "Color Chrome Effect": "Weak",
+    "Color Chrome FX Blue": "Off",
+    "White Balance": "Auto, +3 Red & -5 Blue",
+    "Dynamic Range": "DR200",
+    "Highlight": "0",
+    "Shadow": "+1",
+    "Color": "+2",
+    "Sharpness": "0",
+    "High ISO NR": "-2",
+    "Clarity": "0"
+   },
+   "rawji_flags": [
+    "--film-sim=classicneg",
+    "--dynamic-range=200",
+    "--grain=weak",
+    "--grain-size=large",
+    "--color-chrome=weak",
+    "--color-chrome-blue=off",
+    "--color=2",
+    "--white-balance=auto",
+    "--wb-shift-r=3",
+    "--wb-shift-b=-5",
+    "--highlights=0",
+    "--shadows=1",
+    "--sharpness=0",
+    "--nr=-2",
+    "--clarity=0"
+   ]
+  },
+  {
+   "slot": "C6",
+   "name": "VELVIA 50",
+   "note": "Punchy slide, warms and cools.",
+   "settings": {
+    "Film Simulation": "Velvia",
+    "Grain Effect": "Off",
+    "Color Chrome Effect": "Strong",
+    "Color Chrome FX Blue": "Off",
+    "White Balance": "Auto, 0 Red & -1 Blue",
+    "Dynamic Range": "DR100",
+    "Highlight": "+2",
+    "Shadow": "+2",
+    "Color": "+3",
+    "Sharpness": "0",
+    "High ISO NR": "-2",
+    "Clarity": "0"
+   },
+   "rawji_flags": [
+    "--film-sim=velvia",
+    "--dynamic-range=100",
+    "--grain=off",
+    "--color-chrome=strong",
+    "--color-chrome-blue=off",
+    "--color=3",
+    "--white-balance=auto",
+    "--wb-shift-r=0",
+    "--wb-shift-b=-1",
+    "--highlights=2",
+    "--shadows=2",
+    "--sharpness=0",
+    "--nr=-2",
+    "--clarity=0"
+   ]
+  },
+  {
+   "slot": "C7",
+   "name": "DRUGSTORE PRINT",
+   "note": "Faded warm Classic Neg, big soft grain. DR200.",
+   "settings": {
+    "Film Simulation": "Classic Negative",
+    "Grain Effect": "Strong / Large",
+    "Color Chrome Effect": "Weak",
+    "Color Chrome FX Blue": "Off",
+    "White Balance": "Auto, +2 Red & -4 Blue",
+    "Dynamic Range": "DR200",
+    "Highlight": "-1",
+    "Shadow": "-1",
+    "Color": "-2",
+    "Sharpness": "0",
+    "High ISO NR": "-2",
+    "Clarity": "-2"
+   },
+   "rawji_flags": [
+    "--film-sim=classicneg",
+    "--dynamic-range=200",
+    "--grain=strong",
+    "--grain-size=large",
+    "--color-chrome=weak",
+    "--color-chrome-blue=off",
+    "--color=-2",
+    "--white-balance=auto",
+    "--wb-shift-r=2",
+    "--wb-shift-b=-4",
+    "--highlights=-1",
+    "--shadows=-1",
+    "--sharpness=0",
+    "--nr=-2",
+    "--clarity=-2"
+   ]
+  }
+ ]
+}
