@@ -15,7 +15,7 @@ The X-Pro3 has seven custom settings slots, C1 through C7, and mine had drifted 
 
 The trick that made this fun: the camera can process RAW files for you over USB (it's what Fujifilm's X RAW Studio does), so every option below was rendered by the X-Pro3's own processor from my own RAFs. What you see is exactly what the camera will make, not a Lightroom approximation.
 
-![The same photo, as shot and in all seven recipes](https://res.cloudinary.com/ejf/image/upload/v1796329633/xpro3-2027/hero-dscf3585-all-seven.jpg)
+![The same photo, as shot and in all seven recipes](https://res.cloudinary.com/ejf/image/upload/v1796341550/xpro3-2027/hero-dscf1880-all-seven.jpg)
 
 *Top left is the JPEG as I shot it. Then C1–C4 (black and white) and C5–C7 (color).*
 
