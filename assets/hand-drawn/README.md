@@ -50,11 +50,15 @@ so marks track a responsively-scaled chart.
 
 ## How it works (and how to add assets)
 
-The 962-path sheet is **not** sliced into files. The full geometry lives once in
-`public/hand-drawn/sprite.svg` as `<g id="hd-ink">`; each asset is just a **viewBox
-rectangle** into that shared coordinate space. The component injects the sprite once,
-then every `<HandDrawn>` is an `<svg :viewBox><use href="#hd-ink"/></svg>` cropped to
-its region. One 500KB fetch, ~100 assets, and a new asset is four numbers.
+Each asset is just a **viewBox rectangle** into `master.svg`'s coordinate space, so a
+new asset is four numbers. The build gives every asset its own group in
+`public/hand-drawn/sprite.svg`, `<g id="hd-<name>">`, holding only the paths whose
+bbox overlaps its rectangle (coordinates untouched). The component injects the sprite
+once, then every `<HandDrawn>` is an `<svg :viewBox><use href="#hd-<name>"/></svg>`.
+
+**Never point marks at one shared group of all 962 paths.** A `<use>` clones its whole
+target, so /hand-drawn's ~470 marks cloned ~450k paths and crashed Safari (fixed
+2026-12-07). Now they clone ~1,250.
 
 Files:
 
@@ -64,8 +68,9 @@ Files:
 | `catalog.json` | **the curated taxonomy** — `{name,group,sub,desc,x,y,w,h}` per asset |
 | `CATALOG.md` | human-readable listing of every shape, grouped (generated) |
 | `element-bboxes.csv` | raw per-element `x,y,w,h` from the browser `getBBox()` — provenance for the rects |
+| `leaf-bboxes.json` | **generated** by `measureHandDrawn.mjs` — bbox of every path/text, used to split the sprite per asset |
 | `manifest.json` | **generated** — the catalog padded + carried into the app |
-| `../../public/hand-drawn/sprite.svg` | **generated** — recolored shared geometry |
+| `../../public/hand-drawn/sprite.svg` | **generated** — recolored per-asset geometry groups |
 
 To add or rename an asset: find its region in `element-bboxes.csv` (or eyeball x/y/w/h
 against `master.svg`), add/edit a line in `catalog.json`, then:
@@ -73,6 +78,9 @@ against `master.svg`), add/edit a line in `catalog.json`, then:
 ```bash
 node scripts/author/buildHandDrawn.mjs   # rewrites manifest.json + sprite.svg
 ```
+
+Changed `master.svg` itself? Run `node scripts/author/measureHandDrawn.mjs` first (headless
+system Chrome) to refresh `leaf-bboxes.json`; the build refuses a stale one.
 
 Groups (and their subgroups):
 

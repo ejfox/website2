@@ -2,9 +2,12 @@
  * @file handDrawn.ts
  * @description Shared plumbing for the hand-drawn kit, used by <HandDrawn>,
  *   <HandDrawnAnnotation> (components/hand-drawn/) and
- *   plugins/hand-drawn.client.ts. The 500KB of traced geometry lives once in
- *   public/hand-drawn/sprite.svg as <g id="hd-ink">; every mark is a viewBox
- *   crop that <use>s it and inherits currentColor. Crop boxes come from
+ *   plugins/hand-drawn.client.ts. The traced geometry lives in
+ *   public/hand-drawn/sprite.svg as one <g id="hd-<name>"> per mark, holding
+ *   only the paths that overlap its crop; every mark is a viewBox crop that
+ *   <use>s its own group and inherits currentColor. Never point marks at one
+ *   shared group: a <use> clones its whole target, and ~470 full-sprite clones
+ *   crashed Safari on /hand-drawn (2026-12-07). Crop boxes come from
  *   assets/hand-drawn/manifest.json.
  *   Gotcha: ensureHandDrawnSprite() injects the sprite into <body> as
  *   #hd-sprite-root once per page; a mark rendered before it lands is blank
@@ -44,7 +47,9 @@ export function ensureHandDrawnSprite(): void {
     return
   }
   spriteState = 'loading'
-  fetch('/hand-drawn/sprite.svg')
+  // ?v= busts browser/Cloudflare caches: bump it whenever the sprite's ids change
+  // (v2 = per-asset groups; old cached copies only have #hd-ink → blank marks)
+  fetch('/hand-drawn/sprite.svg?v=2')
     .then((r) => r.text())
     .then((svg) => {
       if (document.getElementById('hd-sprite-root')) return
@@ -98,7 +103,7 @@ export function createHandDrawnEl(
     svg.setAttribute('aria-hidden', 'true')
   }
   const use = document.createElementNS(SVG_NS, 'use')
-  use.setAttribute('href', '#hd-ink')
+  use.setAttribute('href', `#hd-${a.name}`)
   svg.appendChild(use)
   return svg
 }

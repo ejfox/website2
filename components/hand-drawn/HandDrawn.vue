@@ -2,8 +2,8 @@
   @file HandDrawn.vue
   @description One mark from my scanned notebook sprite, as an inline SVG
     that inks in currentColor. Asset list + viewBox math live in
-    utils/handDrawn.ts; the sprite (public/hand-drawn/sprite.svg, <g id="hd-ink">)
-    is injected once on the client by ensureHandDrawnSprite(). Unknown names
+    utils/handDrawn.ts; the sprite (public/hand-drawn/sprite.svg, one
+    <g id="hd-<name>"> per mark) is injected once on the client by ensureHandDrawnSprite(). Unknown names
     render a red ⟨name?⟩ placeholder. Specimen page: pages/hand-drawn.vue.
   @props name, size?, stretch?, title?, erode? (documented inline below)
 -->
@@ -37,7 +37,7 @@ const viewBox = computed(() =>
   asset.value ? handDrawnViewBox(asset.value) : '0 0 1 1'
 )
 // filter region = the cropped asset window, so feMorphology only rasterises the
-// crop (not the whole sprite that `<use>` pulls in)
+// crop (not the neighbouring paths the mark's group also holds)
 const region = computed(() => {
   const [x, y, w, h] = viewBox.value.split(' ').map(Number)
   return { x, y, w, h }
@@ -86,7 +86,10 @@ ensureHandDrawnSprite()
     >
       <feMorphology operator="erode" :radius="erode" />
     </filter>
-    <use href="#hd-ink" :filter="erode > 0 ? `url(#${erodeId})` : undefined" />
+    <use
+      :href="`#hd-${name}`"
+      :filter="erode > 0 ? `url(#${erodeId})` : undefined"
+    />
   </svg>
   <span
     v-else
@@ -103,8 +106,8 @@ ensureHandDrawnSprite()
   vertical-align: -0.18em;
   /* no `color: inherit` — its scoped [data-v] specificity beats utility color
      classes like text-amber-400; color inherits by default anyway */
-  /* MUST clip: <use> pulls the whole sprite; the viewBox crop only shows
-     through
+  /* MUST clip: a mark's group holds every path that overlaps its crop, and
+     neighbours' paths poke out past it; the viewBox crop only hides them
      because the outer SVG clips everything outside it. overflow:hidden covers
      Chrome/Firefox; clip-path forces it in Safari, which otherwise leaks
      out-of-viewBox <use> content (neighbouring marks bleed into the crop). */
