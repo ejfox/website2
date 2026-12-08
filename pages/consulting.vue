@@ -379,12 +379,12 @@ usePageSeo({
           </p>
           <p class="lead">
             You can
-            <a
-              href="#cal-inline-embed"
+            <NuxtLink
+              to="/calendar"
               class="link"
               data-umami-event="consulting-book"
               data-umami-event-location="consulting-hero"
-              >grab 20 minutes on my calendar</a
+              >grab 20 minutes on my calendar</NuxtLink
             ><template v-if="heroSlot">
               (<a
                 :href="heroSlot.bookingUrl"
@@ -393,7 +393,8 @@ usePageSeo({
                 class="link"
                 data-umami-event="consulting-book"
                 data-umami-event-location="consulting-hero-slot"
-                >{{ heroSlot.time }} ET {{ heroSlot.day }}?</a
+                >{{ heroSlot.day.slice(0, 3) }} {{ heroSlot.date }},
+                {{ heroSlot.time }} ET?</a
               >)</template
             >
             or email me at
@@ -492,13 +493,13 @@ usePageSeo({
             You can send me an email at
             <a href="mailto:ejfox@ejfox.com" class="link"> ejfox@ejfox.com </a>
             (<a href="/pgp.txt" class="link">PGP</a>) or
-            <a
-              href="#cal-inline-embed"
+            <NuxtLink
+              to="/calendar"
               class="link"
               data-umami-event="consulting-book"
               data-umami-event-location="consulting-body"
             >
-              grab some time on my calendar</a
+              grab some time on my calendar</NuxtLink
             ><template v-if="heroSlot">
               (<a
                 :href="heroSlot.bookingUrl"
@@ -507,7 +508,8 @@ usePageSeo({
                 class="link"
                 data-umami-event="consulting-book"
                 data-umami-event-location="consulting-body-slot"
-                >{{ heroSlot.time }} ET {{ heroSlot.day }}?</a
+                >{{ heroSlot.day.slice(0, 3) }} {{ heroSlot.date }},
+                {{ heroSlot.time }} ET?</a
               >)</template
             >.
           </p>
@@ -664,14 +666,14 @@ usePageSeo({
           </p>
 
           <!-- CTA -->
-          <a
-            href="#cal-inline-embed"
+          <NuxtLink
+            to="/calendar"
             class="cta-button whitespace-nowrap"
             data-umami-event="consulting-book"
             data-umami-event-location="consulting-sidebar"
           >
             Book a Call
-          </a>
+          </NuxtLink>
           <p class="sidebar-cta-note">20 min · free</p>
         </div>
       </Teleport>
