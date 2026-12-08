@@ -282,7 +282,10 @@ const QUOTES = [
 // ownership graph, the leak explorer, the misconduct network itself.
 const CLD = 'https://res.cloudinary.com/ejf/image/upload/'
 const WORK_IMAGES = {
-  gem: CLD + 'projects/gem-viz/owners-live.png',
+  // GEM's own launch art for the ownership graph (globalenergymonitor.org
+  // tracker page), cropped 3:2. Swapped in 2026-12-03: the live screenshot
+  // read as a grey modal on black ("abysmal").
+  gem: CLD + 'v1796312448/projects/gem-viz/gem-promo-ownership.png',
   leaks: CLD + 'projects/paramilitary-leaks/explorer.png',
   ccrb: CLD + 'v1624505769/Screen_Shot_2021-06-21_at_8.58.50_PM.jpg',
 }
@@ -408,7 +411,7 @@ usePageSeo({
                 :style="{
                   backgroundImage: `url(${cldPlaceholder(WORK_IMAGES.gem)})`,
                 }"
-                alt="Global Energy Monitor ownership graph for the Sines power station"
+                alt="Global Energy Monitor ownership graph: owners' stakes, drawn as pie nodes, flowing down to a single coal mine"
                 width="1344"
                 height="896"
                 loading="lazy"
