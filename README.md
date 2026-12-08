@@ -1,5 +1,7 @@
 # ejfox.com
 
+![ejfox.com, the home page](.github/hero.jpg)
+
 Personal website and blog. Nuxt 4, Vue 3, Tailwind, one Node process under
 pm2. Posts are written in Obsidian, compiled to JSON at build time, and
 served by Vue pages.
