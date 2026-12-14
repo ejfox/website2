@@ -82,7 +82,7 @@ const plotted = computed(() =>
         r.status === 'open' ? Math.min(x(today.value), x(r.deadline)) : x(end),
       xEnd: x(end),
       tip:
-        `${r.statement} · signed ${r.signed}%` +
+        `${r.statement} · published at ${r.signed}%` +
         (r.current === r.signed ? '' : ` · now ${r.current}%`),
       marks: r.updates.map((u) => {
         const ux = x(u.t)

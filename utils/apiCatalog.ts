@@ -283,7 +283,7 @@ export const apiCatalog: ApiRoute[] = [
     method: 'GET',
     path: '/api/calibration',
     group: 'Content & blog',
-    summary: 'Prediction Brier scores (as signed + as updated) + accuracy',
+    summary: 'Prediction Brier scores (as published + as updated) + accuracy',
     consumer: 'frontend',
     consumedBy: 'useCalibration',
     deps: 'data/calibration-analysis.json',
