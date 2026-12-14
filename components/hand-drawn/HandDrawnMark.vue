@@ -6,6 +6,16 @@
   @props name ('auto'), placement ('around' | 'under'), inkClass, tone
   @slot the marked text
 -->
+<script>
+import { computed, ref, onMounted } from 'vue'
+import { useElementSize } from '@vueuse/core'
+
+// shared by every instance (a `let` inside <script setup> is per instance,
+// which left every mark on the same recipe)
+let _seq = 0
+const nextSeq = () => _seq++
+</script>
+
 <script setup>
 /**
  * Lay a hand-drawn mark tightly over or under a word/phrase — the marked-up-draft
@@ -21,9 +31,6 @@
  * consistent whether we loop a 3-char number or a 3-word phrase. Pass an explicit
  * `name` to override the auto pick.
  */
-import { computed, ref, onMounted } from 'vue'
-import { useElementSize } from '@vueuse/core'
-
 const props = defineProps({
   // force a specific asset (e.g. "circle-lg" / "mark-dash"); "auto" lets the mark
   // size AND vary itself
@@ -54,19 +61,21 @@ function replay() {
 // just writes <HandDrawnMark>. This IS the hand-drawn illusion; don't hand-tune it.
 // Module-level, so the count runs across every mark in the session (it never
 // resets on navigation; that only shifts which variant a mark starts on).
-let _seq = 0
 const seq = ref(0)
 onMounted(() => {
-  seq.value = _seq++
+  seq.value = nextSeq()
 })
 
 // candidate loops at this rendered width (kept close so the ring barely stretches)
+// (a smaller loop stretched over a long phrase pinches at the ends and cuts the
+// first/last letters, and circle-xs is too tight for any word, so only the
+// middle bucket gets a choice)
 const ringPool = (w) =>
   w <= 52
-    ? ['circle-sm', 'circle-xs']
+    ? ['circle-sm']
     : w <= 108
       ? ['circle-md', 'circle-sm']
-      : ['circle-lg', 'circle-md']
+      : ['circle-lg']
 
 // how far each loop's stroke can erode before it vanishes (thinner native = less)
 const SAFE_ERODE = {
@@ -177,6 +186,9 @@ defineExpose({ replay })
    a neighbouring word or the punctuation right after it */
 .hd-mark--around {
   margin-inline: calc(0.55em + var(--hd-reach, 0px));
+  /* the loop also reaches above and below the line; reserve that too, so it
+     can't cross descenders on the line above or ascenders on the line below */
+  margin-block: 0.3em;
 }
 /* the drawn loop sits ~0.15em inside this box, so it ends inside the margin */
 .hd-mark--around .hd-mark__ink {

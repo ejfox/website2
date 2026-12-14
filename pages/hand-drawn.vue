@@ -1112,7 +1112,7 @@ then read the logs and move on.</code></pre>
                   size="1.4rem"
                   class="text-zinc-500 dark:text-zinc-500 mx-1"
                 />
-                <HandDrawnMark>100</HandDrawnMark> </span
+                <HandDrawnMark>100</HandDrawnMark></span
               >.
             </p>
             <figcaption
