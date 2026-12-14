@@ -26,7 +26,8 @@ const props = defineProps({
   x: { type: [Number, String], default: 0 },
   y: { type: [Number, String], default: 0 },
   name: { type: String, default: 'arrow-bend-down-right' },
-  size: { type: [Number, String], default: '2.5rem' },
+  size: { type: [Number, String], default: '' },
+  scale: { type: Number, default: 1 },
   stretch: { type: Boolean, default: false },
   // how (x,y) maps to the mark: 'center' | 'tip' (top-left) | 'tail' (bottom-right)
   anchor: { type: String, default: 'center' },
@@ -36,6 +37,10 @@ const props = defineProps({
   label: { type: String, default: '' },
   // which side of the mark the label sits on: 'right' | 'left' | 'top' | 'bottom'
   labelSide: { type: String, default: 'right' },
+  // animate the mark being drawn in on scroll via anime.js
+  draw: { type: [Boolean, String], default: false },
+  drawDuration: { type: Number, default: 650 },
+  drawDelay: { type: Number, default: 0 },
 })
 
 const len = (v) => (typeof v === 'number' ? `${v}px` : v)
@@ -80,8 +85,12 @@ const labelStyle = computed(() => ({
     <HandDrawn
       :name="name"
       :size="size"
+      :scale="scale"
       :stretch="stretch"
       :title="label || undefined"
+      :draw="draw"
+      :draw-duration="drawDuration"
+      :draw-delay="drawDelay"
       class="hd-annotation__mark"
       :style="markStyle"
     />

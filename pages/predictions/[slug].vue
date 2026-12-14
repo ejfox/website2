@@ -150,6 +150,12 @@ const formatDate = (date: string) => {
   }
 }
 
+const updateDeltaArrow = (before: number, after: number) => {
+  if (after > before) return 'arrow-up-thin'
+  if (after < before) return 'arrow-down-thin'
+  return 'arrow-right-thick'
+}
+
 // ── SEO ─────────────────────────────────────────────────────
 // SEO
 usePageSeo({
@@ -185,7 +191,27 @@ usePageSeo({
     <!-- Statement + Confidence -->
     <header class="mt-8 mb-6">
       <div class="flex items-baseline gap-4 mb-3">
-        <span class="font-mono text-4xl md:text-5xl font-bold tabular-nums">
+        <HandDrawnMark
+          v-if="prediction.status === 'correct'"
+          ink-class="text-success opacity-60"
+          draw
+          class="font-mono text-4xl md:text-5xl font-bold tabular-nums shrink-0"
+        >
+          {{ prediction.confidence }}%
+        </HandDrawnMark>
+        <HandDrawnMark
+          v-else-if="prediction.status === 'incorrect'"
+          placement="under"
+          ink-class="text-error opacity-70"
+          draw
+          class="font-mono text-4xl md:text-5xl font-bold tabular-nums shrink-0"
+        >
+          {{ prediction.confidence }}%
+        </HandDrawnMark>
+        <span
+          v-else
+          class="font-mono text-4xl md:text-5xl font-bold tabular-nums shrink-0"
+        >
           {{ prediction.confidence }}%
         </span>
         <h1 class="font-serif text-xl md:text-2xl leading-tight">
@@ -266,9 +292,20 @@ usePageSeo({
                 update.confidenceBefore !== undefined &&
                 update.confidenceAfter !== undefined
               "
-              class="tabular-nums"
+              class="inline-flex items-center gap-1 tabular-nums"
             >
-              · {{ update.confidenceBefore }}% → {{ update.confidenceAfter }}%
+              · {{ update.confidenceBefore }}%
+              <HandDrawn
+                :name="
+                  updateDeltaArrow(
+                    update.confidenceBefore,
+                    update.confidenceAfter
+                  )
+                "
+                size="0.95rem"
+                class="hd-ink"
+              />
+              {{ update.confidenceAfter }}%
             </span>
           </div>
           <div class="text-zinc-700 dark:text-zinc-300 text-sm">

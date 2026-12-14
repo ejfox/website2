@@ -1058,10 +1058,13 @@ useHead({ title: `${ride.value.title} — Rides — EJ Fox` })
             </div>
           </div>
           <div
-            class="absolute top-4 right-4 md:top-8 md:right-8 font-mono text-zinc-500 dark:text-zinc-600 text-center select-none"
+            class="absolute top-4 right-4 md:top-8 md:right-8 font-mono text-zinc-600 dark:text-zinc-400 text-center select-none flex flex-col items-center"
+            aria-label="North"
           >
-            <div style="font-size: 12px">↑</div>
-            <div style="font-size: 9px; letter-spacing: 0.2em">N</div>
+            <HandDrawn name="arrow-compass" :scale="0.85" />
+            <div class="mt-1" style="font-size: 9px; letter-spacing: 0.2em">
+              N
+            </div>
           </div>
           <div
             class="absolute right-4 md:right-8 font-mono text-zinc-500 dark:text-zinc-500"

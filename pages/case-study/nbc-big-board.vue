@@ -83,7 +83,17 @@ usePageSeo({
         <p class="pull-credit">Vulture</p>
       </aside>
 
-      <hr />
+      <div
+        class="clear-both my-10 flex justify-center"
+        role="separator"
+        aria-hidden="true"
+      >
+        <HandDrawnMorph
+          :cycle="['star-6pt', 'star-6pt-2']"
+          trigger="hover"
+          class="text-zinc-500 dark:text-zinc-400"
+        />
+      </div>
 
       <p class="more">
         <NuxtLink to="/blog/2022/election-night-2018"
@@ -145,16 +155,6 @@ usePageSeo({
 .cs figcaption {
   /* the global figcaption is mono */
   @apply mt-2 font-serif text-base italic text-zinc-500;
-}
-
-/* Section breaks: a quiet asterism instead of titles */
-.cs hr {
-  @apply border-0 my-8 text-center text-zinc-500;
-  height: auto;
-}
-.cs hr::after {
-  content: '⁂';
-  @apply text-base;
 }
 
 /* Pull quotes: an <aside>, not <blockquote> (the global blockquote rules are

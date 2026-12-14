@@ -11,28 +11,34 @@ inline components.
 <HandDrawn name="arrow-right-long" size="2rem" />
 <HandDrawn name="badge-10k" size="4rem" title="10,000 plays" />  <!-- title => exposed as an image -->
 <HandDrawn name="box-xl" stretch />           <!-- frame that fills its parent -->
+<HandDrawnFrame name="box-xl" draw>…</HandDrawnFrame> <!-- callout / pull-quote wrapper (masked draw-in) -->
+<HandDrawnMorph :cycle="['star-4pt', 'star-5pt', 'star-6pt']" trigger="click" size="2rem" />
 ```
 
 - Renders **inline SVG** and inherits `currentColor`, so it adapts to dark mode and
   sits in a sentence like a glyph. Set the color via normal CSS (`class="text-rose-500"`).
-- `size` sets the height (number → px, string → any CSS length). Width follows the aspect ratio.
+- Omit `size` to render at **100% native sheet scale** (`HAND_DRAWN_SCALE = 0.65`, keeping identical pen weight and original proportions across all marks). Use `:scale="0.8"` for proportional scaling, or pass `size` to pin a specific height.
+- Add `draw` to `<HandDrawn>`, `<HandDrawnMark>`, `<HandDrawnFrame>`, or `<HandDrawnAnnotation>` for a one-shot scroll-triggered pen reveal (`animejs` `svg.createDrawable()` over an SVG mask; skipped under `prefers-reduced-motion`).
+- Use `<HandDrawnMorph>` (`animejs` `svg.morphTo()`) to tween smoothly between single-contour marks reactively (`:name`) or via `:cycle` on `hover`/`click`.
+- Reusable helpers live in `utils/handDrawn.ts`: `circledNumberAsset(n, bold)`, `wordNumberAsset(n)`, `magnitudeBadgeAsset(value)`, `stippleMark(index)`, `resolveDrawGesture(asset, mode)`, and `buildDrawMaskPath(asset, gesture)`.
 - Browse the whole library + integration demos at **`/hand-drawn`**.
 
 ## Using them organically (three hooks)
 
-**1. In prose — the `:hd` directive** (build-time, like `:prediction` / `::gear`):
+**1. In prose — the `:hd`, `:hd-mark`, and `:hd-under` directives** (build-time, like `:prediction` / `::gear`):
 
 ```md
 The deploy is just pm2 reload :hd{name="arrow-bend-down-right"} read the logs.
 Big year :hd[record]{name="badge-100k" size="3rem"}.
+We moved to :hd-mark[one node process] and it is gloriously :hd-under[boring].
 ```
 
-`remarkHandDrawn` turns it into `<span data-hd="…">`; `plugins/hand-drawn.client.ts`
-swaps in the SVG. After editing markdown, run `yarn blog:process`.
+`remarkHandDrawn` turns them into `<span data-hd="…">` / `<span data-hd-mark="…">`;
+`plugins/hand-drawn.client.ts` swaps in the SVG. After editing markdown, run `yarn blog:process`.
 
 **2. Automatic — no new syntax.** `plugins/hand-drawn.client.ts` upgrades existing
-markup inside `.blog-post-content`: footnote markers ¹²³ → circled numbers ①②③
-(1–12), and `<hr>` (`---`) → a hand-drawn divider. Old posts get it for free.
+markup inside `.blog-post-content`: footnote markers ¹²³ and desktop sidenote prefixes →
+circled numbers ①②③ (1–12), and `<hr>` (`---`) → a hand-drawn divider. Old posts get it for free.
 
 **3. On charts — `<HandDrawnAnnotation>`.** Point / circle / label coordinates over
 any viz (SVG or canvas). Put it in a `position:relative` wrapper; use **%** for x/y

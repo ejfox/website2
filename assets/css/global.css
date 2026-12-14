@@ -1499,6 +1499,38 @@ img[data-loading='lazy']::before {
   display: inline-flex;
   align-items: center;
 }
+/* Prose circles & scribbles from :hd-mark[…] / :hd-under[…] */
+.hd-prose-mark {
+  position: relative;
+  display: inline-block;
+}
+.hd-prose-mark__text {
+  position: relative;
+  z-index: 1;
+}
+.hd-prose-mark__ink {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+.hd-prose-mark--around .hd-prose-mark__ink {
+  left: -0.75em;
+  right: -0.75em;
+  top: -0.38em;
+  bottom: -0.34em;
+}
+.hd-prose-mark--under .hd-prose-mark__ink {
+  left: -0.05em;
+  right: -0.05em;
+  top: 100%;
+  height: 0.34em;
+  margin-top: -0.04em;
+}
+.sidenote-num {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: baseline;
+}
 /* The annotation ink: 1-bit grey. Not a palette grey — black or white at low
    alpha, so a mark reads as the same pencil over any background in its mode */
 .hd-ink {

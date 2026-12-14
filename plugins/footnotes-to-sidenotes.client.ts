@@ -46,10 +46,15 @@ export default defineNuxtPlugin((nuxtApp) => {
 
       if (!cleanText) return
 
-      // Create sidenote - SIMPLE
+      // Create sidenote - SIMPLE (num span lets hand-drawn.client.ts swap in circled-N)
       const sidenote = document.createElement('span')
       sidenote.className = 'sidenote'
-      sidenote.textContent = `${index + 1}. ${cleanText}`
+      const numSpan = document.createElement('span')
+      numSpan.className = 'sidenote-num'
+      numSpan.setAttribute('data-sidenote-num', String(index + 1))
+      numSpan.textContent = `${index + 1}. `
+      sidenote.appendChild(numSpan)
+      sidenote.appendChild(document.createTextNode(cleanText))
 
       // Insert sidenote after the sup element (once per footnote)
       const sup = ref.closest('sup')

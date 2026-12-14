@@ -13,27 +13,48 @@
  * Elements it has handled get `data-hd-done` so re-runs skip them. Sprite
  * loading + mark building live in utils/handDrawn.ts.
  */
-import { createHandDrawnEl, ensureHandDrawnSprite } from '~/utils/handDrawn'
+import {
+  circledNumberAsset,
+  createHandDrawnEl,
+  ensureHandDrawnSprite,
+} from '~/utils/handDrawn'
+
+const PROSE_MARK_VARIANTS = [
+  { ring: 0, rot: -3.5, flip: false },
+  { ring: 1, rot: 2.5, flip: true },
+  { ring: 0, rot: 3.5, flip: true },
+  { ring: 1, rot: -2, flip: false },
+  { ring: 0, rot: -1.5, flip: true },
+  { ring: 1, rot: 4, flip: false },
+]
+
+function pickProseRing(width: number, ringIdx: number): string {
+  let pool = ['circle-lg', 'circle-md']
+  if (width <= 52) {
+    pool = ['circle-sm', 'circle-xs']
+  } else if (width <= 108) {
+    pool = ['circle-md', 'circle-sm']
+  }
+  return pool[ringIdx % pool.length]
+}
 
 export default defineNuxtPlugin((nuxtApp) => {
   if (import.meta.server) return
 
-  // The three selectors below are exactly what run() acts on. If none match,
-  // this page has no marks and the 500KB sprite would be dead weight.
+  // Only fetch the sprite on pages that actually contain hand-drawn hooks.
   const HD_SELECTORS = [
+    '.hand-drawn',
     'span[data-hd]',
+    'span[data-hd-mark]',
+    'span[data-sidenote-num]',
     '.blog-post-content hr',
     '.blog-post-content sup a[data-footnote-ref]',
   ].join(',')
   const pageUsesHandDrawn = () => !!document.querySelector(HD_SELECTORS)
 
-  // Start the download before hydration ONLY where the marks exist. Fetching
-  // unconditionally put a 500KB (116KB gzipped) High-priority request 200ms
-  // into every page load — including the homepage, which has no marks at all.
-  // The SSR'd HTML already contains these selectors, so checking now is safe.
   if (pageUsesHandDrawn()) ensureHandDrawnSprite()
 
-  // 1. Intentional inline marks, anywhere on the page
+  // 1. Intentional inline marks (:hd{name="..."})
   const hydrateInline = () => {
     document
       .querySelectorAll<HTMLElement>('span[data-hd]:not([data-hd-done])')
@@ -46,6 +67,49 @@ export default defineNuxtPlugin((nuxtApp) => {
           title: el.getAttribute('data-hd-title') || undefined,
         })
         if (mark) el.replaceChildren(mark)
+      })
+  }
+
+  // 1b. Prose circles & underlines (:hd-mark[phrase], :hd-under[phrase])
+  let markSeq = 0
+  const hydrateProseMarks = () => {
+    document
+      .querySelectorAll<HTMLElement>('span[data-hd-mark]:not([data-hd-done])')
+      .forEach((el) => {
+        el.setAttribute('data-hd-done', '')
+        const placement = el.getAttribute('data-hd-mark') || 'around'
+        const rect = el.getBoundingClientRect()
+        const width = rect.width || 90
+        let assetName = 'scribble'
+        let transform = ''
+
+        if (placement === 'around') {
+          const variant =
+            PROSE_MARK_VARIANTS[markSeq % PROSE_MARK_VARIANTS.length]
+          markSeq += 1
+          assetName = pickProseRing(width, variant.ring)
+          transform = `rotate(${variant.rot}deg)`
+          if (variant.flip) {
+            transform += ' scaleX(-1)'
+          }
+        }
+
+        const svg = createHandDrawnEl(assetName, { size: '100%' })
+        if (!svg) return
+        svg.setAttribute('preserveAspectRatio', 'none')
+        svg.style.width = '100%'
+        svg.style.height = '100%'
+        svg.style.display = 'block'
+        svg.style.verticalAlign = '0'
+
+        const ink = document.createElement('span')
+        ink.className = 'hd-prose-mark__ink hd-ink'
+        ink.setAttribute('aria-hidden', 'true')
+        if (transform) {
+          ink.style.transform = transform
+        }
+        ink.appendChild(svg)
+        el.appendChild(ink)
       })
   }
 
@@ -75,8 +139,9 @@ export default defineNuxtPlugin((nuxtApp) => {
     refs.forEach((a, i) => {
       a.setAttribute('data-hd-done', '')
       const n = Number.parseInt(a.textContent || '', 10) || i + 1
-      if (n < 1 || n > 12) return
-      const mark = createHandDrawnEl(`circled-${n}`, {
+      const asset = circledNumberAsset(n)
+      if (!asset) return
+      const mark = createHandDrawnEl(asset, {
         size: '1.25em',
         title: `footnote ${n}`,
       })
@@ -87,14 +152,35 @@ export default defineNuxtPlugin((nuxtApp) => {
     })
   }
 
+  // 2c. desktop sidenote prefixes → matching circled numbers (1–12)
+  const enhanceSidenoteNums = () => {
+    document
+      .querySelectorAll<HTMLElement>(
+        'span[data-sidenote-num]:not([data-hd-done])'
+      )
+      .forEach((el) => {
+        el.setAttribute('data-hd-done', '')
+        const n = Number.parseInt(
+          el.getAttribute('data-sidenote-num') || '',
+          10
+        )
+        const asset = circledNumberAsset(n)
+        if (!asset) return
+        const mark = createHandDrawnEl(asset, { size: '1.2em' })
+        if (!mark) return
+        mark.style.marginRight = '0.28em'
+        el.replaceChildren(mark)
+      })
+  }
+
   const run = () => {
-    // Still unconditional here: a client-side navigation can land on a page
-    // that does have marks, and by then the early check has long passed.
     if (!pageUsesHandDrawn()) return
     ensureHandDrawnSprite()
     hydrateInline()
+    hydrateProseMarks()
     enhanceDividers()
     enhanceFootnotes()
+    enhanceSidenoteNums()
   }
 
   onNuxtReady(() => nextTick(run))

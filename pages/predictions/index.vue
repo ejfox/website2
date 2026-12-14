@@ -97,27 +97,32 @@ const resolvedPredictions = computed(() =>
     )
 )
 
-// Ledger pips: one mark per prediction, oldest → newest. Filled = resolved
-// correct, error-filled = resolved wrong, hollow = still open. Each links to
-// its prediction.
+// Ledger pips: one hand-drawn mark per prediction at native sheet scale.
+// Filled dot = resolved (success/error), open ring = still open.
 const ledgerPips = computed(() =>
   [...transformedPredictions.value]
     .sort(
       (a, b) =>
         new Date(a.created || 0).getTime() - new Date(b.created || 0).getTime()
     )
-    .map((p) => ({
-      slug: p.slug,
-      status: p.status,
-      char: p.status === 'correct' ? '●' : p.status === 'incorrect' ? '●' : '○',
-      cls:
-        p.status === 'correct'
-          ? 'text-success'
-          : p.status === 'incorrect'
-            ? 'text-error'
-            : 'text-zinc-500 dark:text-zinc-600',
-      label: `${p.confidence}% · ${p.status} · ${p.statement}`,
-    }))
+    .map((p) => {
+      let mark = 'circle-xs'
+      let cls = 'text-zinc-500 dark:text-zinc-500'
+      if (p.status === 'correct') {
+        mark = 'dot'
+        cls = 'text-success'
+      } else if (p.status === 'incorrect') {
+        mark = 'dot'
+        cls = 'text-error'
+      }
+      return {
+        slug: p.slug,
+        status: p.status,
+        mark,
+        cls,
+        label: `${p.confidence}% · ${p.status} · ${p.statement}`,
+      }
+    })
 )
 
 const correctCount = computed(
@@ -248,10 +253,10 @@ usePageSeo({
         <div
           class="font-mono text-sm text-zinc-600 dark:text-zinc-400 space-y-1"
         >
-          <!-- Ledger: one pip per prediction, oldest → newest -->
+          <!-- Ledger: one hand-drawn pip per prediction, oldest → newest -->
           <div
             v-if="ledgerPips.length"
-            class="flex items-center gap-0.5 text-2xs leading-none"
+            class="flex flex-wrap items-center gap-1.5 leading-none py-0.5"
             aria-label="Prediction ledger, one mark per prediction"
           >
             <NuxtLink
@@ -260,9 +265,9 @@ usePageSeo({
               :to="`/predictions/${pip.slug}`"
               :class="pip.cls"
               :title="pip.label"
-              class="hover:scale-125 transition-transform no-underline"
+              class="inline-flex items-center hover:scale-125 transition-transform no-underline"
             >
-              {{ pip.char }}
+              <HandDrawn :name="pip.mark" />
             </NuxtLink>
           </div>
           <div>
@@ -532,60 +537,69 @@ usePageSeo({
              used as coordinates with no scale. Dot radius is the bucket's n,
              clamped to 2–5. -->
         <div class="mb-6">
-          <svg
-            viewBox="0 0 100 100"
-            class="w-full max-w-xs h-auto aspect-square"
-          >
-            <line
-              x1="0"
-              y1="100"
-              x2="100"
-              y2="100"
-              class="stroke-zinc-300 dark:stroke-zinc-700"
-              stroke-width="0.5"
+          <div class="relative inline-block w-full max-w-xs">
+            <svg viewBox="0 0 100 100" class="w-full h-auto aspect-square">
+              <line
+                x1="0"
+                y1="100"
+                x2="100"
+                y2="100"
+                class="stroke-zinc-300 dark:stroke-zinc-700"
+                stroke-width="0.5"
+              />
+              <line
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="100"
+                class="stroke-zinc-300 dark:stroke-zinc-700"
+                stroke-width="0.5"
+              />
+              <!-- Perfect calibration line -->
+              <line
+                x1="0"
+                y1="100"
+                x2="100"
+                y2="0"
+                class="stroke-zinc-400 dark:stroke-zinc-600"
+                stroke-width="0.5"
+                stroke-dasharray="2,2"
+              />
+              <circle
+                v-for="bucket in signedBuckets"
+                :key="bucket.label"
+                :cx="bucket.expected"
+                :cy="100 - bucket.accuracy"
+                :r="Math.max(2, Math.min(5, bucket.count))"
+                :class="
+                  Math.abs(bucket.delta) <= 10 ? 'fill-success' : 'fill-error'
+                "
+                class="opacity-80 cursor-default"
+              >
+                <title>
+                  {{ bucket.label }}: {{ bucket.accuracy }}% actual (n={{
+                    bucket.count
+                  }})
+                </title>
+              </circle>
+              <polyline
+                :points="calibrationPoints"
+                fill="none"
+                class="stroke-zinc-900 dark:stroke-zinc-100"
+                stroke-width="1"
+              />
+            </svg>
+            <HandDrawnAnnotation
+              x="28%"
+              y="55%"
+              name="arrow-bend-down-right"
+              :scale="0.55"
+              label="perfect"
+              label-side="top"
+              draw
+              class="text-zinc-500 dark:text-zinc-400"
             />
-            <line
-              x1="0"
-              y1="0"
-              x2="0"
-              y2="100"
-              class="stroke-zinc-300 dark:stroke-zinc-700"
-              stroke-width="0.5"
-            />
-            <!-- Perfect calibration line -->
-            <line
-              x1="0"
-              y1="100"
-              x2="100"
-              y2="0"
-              class="stroke-zinc-400 dark:stroke-zinc-600"
-              stroke-width="0.5"
-              stroke-dasharray="2,2"
-            />
-            <circle
-              v-for="bucket in signedBuckets"
-              :key="bucket.label"
-              :cx="bucket.expected"
-              :cy="100 - bucket.accuracy"
-              :r="Math.max(2, Math.min(5, bucket.count))"
-              :class="
-                Math.abs(bucket.delta) <= 10 ? 'fill-success' : 'fill-error'
-              "
-              class="opacity-80 cursor-default"
-            >
-              <title>
-                {{ bucket.label }}: {{ bucket.accuracy }}% actual (n={{
-                  bucket.count
-                }})
-              </title>
-            </circle>
-            <polyline
-              :points="calibrationPoints"
-              fill="none"
-              class="stroke-zinc-900 dark:stroke-zinc-100"
-              stroke-width="1"
-            />
-          </svg>
+          </div>
           <div class="text-3xs text-zinc-500 mt-1">
             x: predicted (as signed) · y: actual · dashed: perfect
           </div>

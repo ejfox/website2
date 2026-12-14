@@ -34,10 +34,19 @@ const props = defineProps({
   inkClass: { type: String, default: 'hd-ink' },
   // ... or any CSS colour, which wins over the class
   tone: { type: String, default: '' },
+  // animate the ring / scribble being drawn in on scroll via anime.js
+  draw: { type: [Boolean, String], default: false },
+  drawDuration: { type: Number, default: 700 },
+  drawDelay: { type: Number, default: 0 },
 })
 
 const root = ref(null)
+const markRef = ref(null)
 const { width } = useElementSize(root)
+
+function replay() {
+  markRef.value?.replay()
+}
 
 // Every mark claims a sequence number on mount (client-only, so SSR stays stable)
 // and uses it to vary ITSELF — different loop, tilt, mirror and thinning — so no two
@@ -108,6 +117,8 @@ const inkStyle = computed(() => {
   }
   return s
 })
+
+defineExpose({ replay })
 </script>
 
 <template>
@@ -124,7 +135,15 @@ const inkStyle = computed(() => {
       :style="inkStyle"
       aria-hidden="true"
     >
-      <HandDrawn :name="resolvedName" stretch :erode="erode" />
+      <HandDrawn
+        ref="markRef"
+        :name="resolvedName"
+        stretch
+        :erode="erode"
+        :draw="draw"
+        :draw-duration="drawDuration"
+        :draw-delay="drawDelay"
+      />
     </span>
   </span>
 </template>

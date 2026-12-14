@@ -99,6 +99,10 @@ const blurbFlowDiagram =
 const blurbCalloutFrames = 'A traced box around a pull-quote feels handmade.'
 const blurbUnitCharts =
   'Your real notebook stipple dots, duped and rotated into a 10×10 grid. Fill as many as the number says — isotype, by hand.'
+const blurbDrawIn =
+  'Masked pen-stroke reveals driven by anime.js svg.createDrawable() — loops circle around words, boxes trace their perimeter, scribbles sweep left to right.'
+const blurbMorph =
+  'Any single-contour traced mark can tween smoothly into another with anime.js svg.morphTo(). Click a mark (or morph all) to watch the ink shift.'
 const blurbDatavizAnnotations =
   'Point, circle, label — anchored to coordinates over any chart (SVG or canvas). The vocabulary of a marked-up printout.'
 const blurbAutomatic =
@@ -440,11 +444,56 @@ function copyTag(name) {
   }, 1200)
 }
 
+// ── Motion demos (anime.js SVG helpers) ─────────────────────
+const demoCircleRef = ref(null)
+const demoArrowRef = ref(null)
+const demoUnderRef = ref(null)
+const demoFrameRef = ref(null)
+
+function replayPenDemo() {
+  demoCircleRef.value?.replay()
+  setTimeout(() => demoArrowRef.value?.replay(), 180)
+  setTimeout(() => demoUnderRef.value?.replay(), 340)
+  setTimeout(() => demoFrameRef.value?.replay(), 500)
+}
+
+const morphStars = [
+  'star-4pt',
+  'star-5pt',
+  'star-6pt',
+  'star-4pt-2',
+  'star-6pt-2',
+]
+const morphArrows = [
+  'arrow-right-thick',
+  'arrow-bend-down-right',
+  'arrow-uturn',
+  'arrow-left',
+  'arrow-up-thick',
+]
+const morphShapes = [
+  'dot-lg',
+  'scribble',
+  'square-bold',
+  'star-5pt',
+  'arrow-right-thick',
+]
+
+const morphStarLabel = ref(morphStars[0])
+const morphArrowLabel = ref(morphArrows[0])
+const morphShapeLabel = ref(morphShapes[0])
+const morphStarRef = ref(null)
+const morphArrowRef = ref(null)
+const morphShapeRef = ref(null)
+
+function stepAllMorphs() {
+  morphStarRef.value?.step()
+  morphArrowRef.value?.step()
+  morphShapeRef.value?.step()
+}
+
 useHead({
   title: 'Hand-drawn asset kit',
-  // download the sprite during HTML parse (before JS runs) so the marks have
-  // their geometry by the time they hydrate — no blank-then-pop on load
-  link: [{ rel: 'preload', as: 'fetch', href: '/hand-drawn/sprite.svg' }],
 })
 </script>
 
@@ -640,6 +689,126 @@ useHead({
               </span>
             </figcaption>
           </figure>
+        </Demo>
+
+        <!-- 9. pen-stroke draw-in mask animation (anime.js svg.createDrawable) -->
+        <Demo n="9" title="Drawn in with a mask" :blurb="blurbDrawIn">
+          <div class="space-y-7 max-w-prose">
+            <p class="text-lg leading-10">
+              Circle the
+              <HandDrawnMark
+                ref="demoCircleRef"
+                draw
+                :draw-duration="700"
+                ink-class="text-rose-500"
+                class="mx-2"
+              >
+                key idea
+              </HandDrawnMark>
+              <HandDrawn
+                ref="demoArrowRef"
+                name="arrow-right"
+                :scale="0.7"
+                draw
+                :draw-delay="220"
+                class="text-zinc-500 dark:text-zinc-400 mx-1.5"
+              />
+              then underline what stays
+              <HandDrawnMark
+                ref="demoUnderRef"
+                placement="under"
+                draw
+                :draw-delay="420"
+              >
+                simple</HandDrawnMark
+              >.
+            </p>
+            <HandDrawnFrame
+              ref="demoFrameRef"
+              draw
+              :draw-delay="620"
+              class="max-w-lg"
+            >
+              <p class="font-serif italic text-base leading-7">
+                Add <code class="text-sm not-italic">draw</code> to any
+                <code class="text-sm not-italic">&lt;HandDrawn&gt;</code>,
+                <code class="text-sm not-italic">&lt;HandDrawnMark&gt;</code>,
+                or
+                <code class="text-sm not-italic">&lt;HandDrawnFrame&gt;</code>.
+              </p>
+            </HandDrawnFrame>
+            <button
+              type="button"
+              class="font-mono text-xs px-3 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-zinc-500 transition-colors"
+              @click="replayPenDemo"
+            >
+              Replay pen
+            </button>
+          </div>
+        </Demo>
+
+        <!-- 10. live shape morphing (anime.js svg.morphTo) -->
+        <Demo n="10" title="Morphing between marks" :blurb="blurbMorph">
+          <div class="space-y-5">
+            <div class="grid grid-cols-3 gap-4 max-w-lg">
+              <div
+                class="flex flex-col items-center gap-3 p-4 rounded-xl border border-zinc-200 dark:border-zinc-800"
+              >
+                <div class="h-16 flex items-center justify-center">
+                  <HandDrawnMorph
+                    ref="morphStarRef"
+                    :cycle="morphStars"
+                    trigger="click"
+                    :scale="1.8"
+                    class="text-rose-500"
+                    @change="morphStarLabel = $event"
+                  />
+                </div>
+                <span class="font-mono text-2xs text-zinc-500 truncate">
+                  {{ morphStarLabel }}
+                </span>
+              </div>
+              <div
+                class="flex flex-col items-center gap-3 p-4 rounded-xl border border-zinc-200 dark:border-zinc-800"
+              >
+                <div class="h-16 flex items-center justify-center">
+                  <HandDrawnMorph
+                    ref="morphArrowRef"
+                    :cycle="morphArrows"
+                    trigger="click"
+                    size="3rem"
+                    @change="morphArrowLabel = $event"
+                  />
+                </div>
+                <span class="font-mono text-2xs text-zinc-500 truncate">
+                  {{ morphArrowLabel }}
+                </span>
+              </div>
+              <div
+                class="flex flex-col items-center gap-3 p-4 rounded-xl border border-zinc-200 dark:border-zinc-800"
+              >
+                <div class="h-16 flex items-center justify-center">
+                  <HandDrawnMorph
+                    ref="morphShapeRef"
+                    :cycle="morphShapes"
+                    trigger="click"
+                    size="3rem"
+                    @change="morphShapeLabel = $event"
+                  />
+                </div>
+                <span class="font-mono text-2xs text-zinc-500 truncate">
+                  {{ morphShapeLabel }}
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="font-mono text-xs px-3 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-zinc-500 transition-colors"
+              @click="stepAllMorphs"
+            >
+              Morph all
+            </button>
+          </div>
         </Demo>
       </section>
 

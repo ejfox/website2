@@ -16,6 +16,7 @@
  *   <HandDrawnUnitChart :value="30" :total="100" tone="#f43f5e" />
  */
 import { computed } from 'vue'
+import { stippleMark } from '~/utils/handDrawn'
 
 const props = defineProps({
   value: { type: Number, required: true }, // how many dots are "on"
@@ -27,33 +28,25 @@ const props = defineProps({
   emptyOpacity: { type: Number, default: 0.16 },
 })
 
-// the dozen real stipple dots lifted from the notebook grid
-const DOTS = Array.from({ length: 12 }, (_, i) => `stipple-${i + 1}`)
-
-// deterministic hash per index — NOT Math.random, so SSR and client agree and
-// the jitter stays put between renders
-const hash = (i) => {
-  // The classic shader "fract(sin(x) * big)" hash: cheap, stable per index.
-  const x = Math.sin(i * 12.9898) * 43758.5453
-  return x - Math.floor(x) // 0..1
-}
-
 const cells = computed(() =>
   // max(): if value overshoots total, grow the grid instead of hiding dots.
   Array.from({ length: Math.max(props.total, props.value) }, (_, idx) => {
     const i = idx + 1
     const on = i <= props.value
-    const r = hash(i)
-    const r2 = hash(i + 97)
+    const dot = stippleMark(i)
+    let color = 'currentColor'
+    let opacity = props.emptyOpacity
+    if (on) {
+      color = props.tone
+      opacity = 1
+    }
     return {
       i,
-      name: DOTS[Math.floor(r * DOTS.length)],
+      name: dot.name,
       style: {
-        color: on ? props.tone : 'currentColor',
-        opacity: on ? 1 : props.emptyOpacity,
-        // dupe → rotate → resize a touch, so the grid reads hand-stippled
-        // rotation -20..+20°, scale 0.80..1.25
-        transform: `rotate(${(r * 40 - 20).toFixed(1)}deg) scale(${(0.8 + r2 * 0.45).toFixed(2)})`,
+        color,
+        opacity,
+        transform: `rotate(${dot.rot}deg) scale(${dot.scale})`,
       },
     }
   })

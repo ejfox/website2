@@ -20,7 +20,14 @@ withDefaults(defineProps<{ listId?: string; location?: string }>(), {
   <section
     class="newsletter-signup my-12 max-w-prose border-t border-zinc-200 dark:border-zinc-800 pt-6"
   >
-    <h2 class="text-lg mb-1">Get the next one</h2>
+    <h2 class="text-lg mb-1 inline-flex items-center gap-2">
+      <span>Get the next one</span>
+      <HandDrawn
+        name="arrow-bend-down-right"
+        :scale="0.65"
+        class="text-zinc-500 dark:text-zinc-400"
+      />
+    </h2>
     <p class="font-serif text-sm text-zinc-600 dark:text-zinc-400 mb-4">
       Charts, data and the occasional essay. One email a week, at most.
       Unsubscribe anytime.

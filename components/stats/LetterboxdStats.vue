@@ -92,6 +92,11 @@ const ratingStrip = computed(() =>
     }))
 )
 
+const FIVE_STAR_TILTS = [-10, 6, -4, 9, -7]
+const fiveStarStyle = (idx: number) => ({
+  transform: `rotate(${FIVE_STAR_TILTS[idx % FIVE_STAR_TILTS.length]}deg)`,
+})
+
 // Letterboxd ratings are 0.5–5 in half steps → ★ per whole point, ½ for the
 // half, ☆ padding to five. Each glyph gets an id for its v-for key.
 const renderStars = (rating: number | null) => {
@@ -290,7 +295,20 @@ const renderStars = (rating: number | null) => {
           <div
             class="text-zinc-600 dark:text-zinc-400 tabular-nums flex-shrink-0"
           >
-            <span class="inline-flex gap-px">
+            <span
+              v-if="film.rating === 5"
+              class="inline-flex items-center gap-0.5 text-zinc-700 dark:text-zinc-300"
+              aria-label="5 stars"
+            >
+              <HandDrawn
+                v-for="n in 5"
+                :key="n"
+                name="star-5pt"
+                :scale="0.65"
+                :style="fiveStarStyle(n - 1)"
+              />
+            </span>
+            <span v-else class="inline-flex gap-px">
               <span
                 v-for="star in renderStars(film.rating)"
                 :key="star.id"

@@ -7,6 +7,8 @@
     (location=process); see CLAUDE.md "Umami funnel events".
 -->
 <script setup lang="ts">
+import { circledNumberAsset, wordNumberAsset } from '~/utils/handDrawn'
+
 // ── Copy ────────────────────────────────────────────────────
 const principles = [
   {
@@ -83,10 +85,15 @@ usePageSeo({
       <h2 class="heading-2 mb-6">Principles</h2>
       <div class="space-y-8">
         <article
-          v-for="p in principles"
+          v-for="(p, i) in principles"
           :key="p.title"
           class="border-l-2 border-zinc-200 dark:border-zinc-700 pl-4"
         >
+          <HandDrawn
+            v-if="wordNumberAsset(i + 1)"
+            :name="wordNumberAsset(i + 1)!"
+            class="text-zinc-500 dark:text-zinc-400 mb-2 block"
+          />
           <h3 class="font-serif text-lg text-zinc-900 dark:text-zinc-100 mb-2">
             {{ p.title }}
           </h3>
@@ -100,25 +107,25 @@ usePageSeo({
     <!-- Anti-patterns -->
     <section class="section-spacing">
       <h2 class="heading-2 mb-6">What I Don't Do</h2>
-      <div class="space-y-4">
+      <div class="space-y-5">
         <div
-          v-for="a in antiPatterns"
+          v-for="(a, i) in antiPatterns"
           :key="a.bad"
-          class="grid grid-cols-2 gap-4 text-sm"
+          class="grid grid-cols-[1fr_auto_1fr] items-center gap-4 text-sm"
         >
-          <div class="flex items-start gap-2">
-            <span class="text-red-600 dark:text-red-500 mt-0.5">✗</span>
-            <span
-              class="font-serif text-zinc-500 line-through decoration-zinc-300 dark:decoration-zinc-700"
-            >
-              {{ a.bad }}
-            </span>
+          <div
+            class="font-serif text-zinc-500 line-through decoration-zinc-400/60 dark:decoration-zinc-600"
+          >
+            {{ a.bad }}
           </div>
-          <div class="flex items-start gap-2">
-            <span class="text-green-700 dark:text-green-500 mt-0.5">✓</span>
-            <span class="font-serif text-zinc-700 dark:text-zinc-300">
-              {{ a.good }}
-            </span>
+          <HandDrawn
+            name="arrow-right-thick"
+            draw
+            :draw-delay="i * 90"
+            class="text-zinc-500 dark:text-zinc-400 shrink-0"
+          />
+          <div class="font-serif text-zinc-700 dark:text-zinc-300">
+            {{ a.good }}
           </div>
         </div>
       </div>
@@ -126,17 +133,27 @@ usePageSeo({
 
     <!-- Questions I Ask -->
     <section class="section-spacing">
-      <h2 class="heading-2 mb-4">Questions I'll Ask You</h2>
+      <h2 class="heading-2 mb-4 inline-flex items-center gap-2.5">
+        <span>Questions I'll Ask You</span>
+        <HandDrawn
+          name="mark-question"
+          class="text-zinc-500 dark:text-zinc-400"
+        />
+      </h2>
       <p class="font-serif text-zinc-600 dark:text-zinc-400 mb-6">
         Before we write any code, we need clear answers to these:
       </p>
-      <ol class="space-y-3">
-        <li v-for="(q, i) in questions" :key="i" class="flex gap-3 font-serif">
-          <span
-            class="font-mono text-sm text-zinc-500 dark:text-zinc-400 w-6 shrink-0"
-          >
-            {{ i + 1 }}.
-          </span>
+      <ol class="space-y-4 list-none pl-0">
+        <li
+          v-for="(q, i) in questions"
+          :key="i"
+          class="flex items-start gap-3 font-serif"
+        >
+          <HandDrawn
+            v-if="circledNumberAsset(i + 1)"
+            :name="circledNumberAsset(i + 1)!"
+            class="text-zinc-500 dark:text-zinc-400 shrink-0 -mt-0.5"
+          />
           <span class="text-zinc-700 dark:text-zinc-300">{{ q }}</span>
         </li>
       </ol>
@@ -188,7 +205,7 @@ usePageSeo({
 
     <!-- CTA -->
     <section class="section-spacing">
-      <div class="bg-zinc-50 dark:bg-zinc-800/50 rounded-lg p-6">
+      <HandDrawnFrame draw class="max-w-lg">
         <p class="font-serif text-zinc-700 dark:text-zinc-300 mb-4">
           If this resonates, let's talk. If it doesn't, we're probably not a
           fit—and that's fine.
@@ -209,7 +226,7 @@ usePageSeo({
             See Services
           </NuxtLink>
         </div>
-      </div>
+      </HandDrawnFrame>
     </section>
   </div>
 </template>

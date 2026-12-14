@@ -38,11 +38,19 @@ onMounted(async () => {
 
 <template>
   <NuxtLayout>
-    <div class="space-y-8" data-not-found>
-      <div class="space-y-2">
-        <h1 class="text-xl font-mono tracking-wide">404</h1>
-        <p class="text-sm text-zinc-600 dark:text-zinc-400">
-          "{{ cleanPath }}" not found
+    <div class="pt-10 space-y-8" data-not-found>
+      <div class="space-y-3">
+        <h1 class="text-2xl font-mono tracking-wide pl-2">
+          <HandDrawnMark draw>404</HandDrawnMark>
+        </h1>
+        <p
+          class="text-sm text-zinc-600 dark:text-zinc-400 inline-flex items-center gap-2"
+        >
+          <span>"{{ cleanPath }}" not found</span>
+          <HandDrawn
+            name="mark-question"
+            class="text-zinc-500 dark:text-zinc-400"
+          />
         </p>
       </div>
 
@@ -66,12 +74,18 @@ onMounted(async () => {
       </div>
 
       <!-- Navigation -->
-      <div class="pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-1">
+      <div class="pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
         <a
           href="/"
-          class="block text-sm hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+          class="inline-flex items-center gap-2 text-sm hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
         >
-          ← home
+          <HandDrawnMorph
+            :cycle="['arrow-left', 'arrow-uturn']"
+            trigger="hover"
+            :scale="0.65"
+            class="text-zinc-500 dark:text-zinc-400"
+          />
+          <span>home</span>
         </a>
         <a
           href="/blog"
