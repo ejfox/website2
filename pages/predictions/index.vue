@@ -521,9 +521,9 @@ usePageSeo({
             </div>
           </div>
           <p class="text-zinc-500 mt-2 text-xs">
-            As published scores the confidence each prediction went out with;
-            as updated scores the last logged change. Curve and table below are
-            as published.
+            As published scores the confidence each prediction went out with; as
+            updated scores the last logged change. Curve and table below are as
+            published.
           </p>
         </div>
 
