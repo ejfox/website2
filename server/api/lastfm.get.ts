@@ -207,17 +207,6 @@ export default defineEventHandler(async () => {
       throw notConfigured('Last.fm', 'LASTFM_API_KEY')
     }
 
-    // Log API key info (safely)
-    // Test the API connection first
-    try {
-      // Redundant: user.getinfo is fetched again in the batch below, and this
-      // result is discarded.
-      const _testResponse = await makeRequest<UserInfoResponse>('user.getinfo')
-    } catch (testError) {
-      console.error('Last.fm API test failed:', testError)
-      // Don't throw here, continue with other requests
-    }
-
     // ── Fetch + shape ────────────────────────────────────────
     // Fetch all data in parallel with error recovery
     // PERF: Limits match actual component usage (5 recent, 5 artists, 3 tracks)
@@ -249,8 +238,11 @@ export default defineEventHandler(async () => {
       results[2].status === 'fulfilled'
         ? results[2].value
         : { toptracks: { track: [] } }
-    const userInfo: UserInfoResponse =
-      results[3].status === 'fulfilled' ? results[3].value : { user: undefined }
+    // No user info means the key itself is refused (Last.fm answers "Pro
+    // Required" when the key's owner has no Pro subscription). Fall through to
+    // the error shape so callers hide the section instead of printing zeros.
+    if (results[3].status === 'rejected') throw results[3].reason
+    const userInfo: UserInfoResponse = results[3].value
 
     // Process recent tracks
     const processedRecentTracks = {

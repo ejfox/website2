@@ -448,7 +448,7 @@ export default defineCachedEventHandler(
         leetcode: getValue(leetcodeResult),
         chess: chessData,
         rescueTime: rescueTimeData,
-        lastfm: lastfmData,
+        lastfm: lastfmData?.error ? null : lastfmData,
         gear: getValue(gearStatsResult),
         gists: getValue(gistStatsResult),
         website: getValue(websiteStatsResult),

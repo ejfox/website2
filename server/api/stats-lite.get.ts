@@ -190,7 +190,8 @@ export default defineEventHandler(async (event): Promise<StatsLiteResponse> => {
   }
 
   // Last.fm - all time totals and top artist
-  if (lastfm) {
+  // A refused key comes back as the zeroed shape plus `error`; leave it out.
+  if (lastfm && !('error' in lastfm)) {
     response.musicScrobblesAllTime = safeNumber(lastfm.userInfo?.playcount)
     // Get top artist name from topArtists array
     if (lastfm.topArtists?.artists?.[0]?.name) {
@@ -232,7 +233,8 @@ export default defineEventHandler(async (event): Promise<StatsLiteResponse> => {
   }
 
   // Discogs - current totals with USD
-  if (discogs?.stats) {
+  // An empty collection (or a failed fetch) says nothing; leave the keys out.
+  if (discogs?.stats?.totalItems) {
     response.discogsRecordsTotal = safeNumber(discogs.stats.totalItems)
     response.discogsValueTotalUsd = safeNumber(discogs.stats.totalValue)
   }
