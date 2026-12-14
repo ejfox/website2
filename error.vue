@@ -47,10 +47,6 @@ onMounted(async () => {
           class="text-sm text-zinc-600 dark:text-zinc-400 inline-flex items-center gap-2"
         >
           <span>"{{ cleanPath }}" not found</span>
-          <HandDrawn
-            name="mark-question"
-            class="text-zinc-500 dark:text-zinc-400"
-          />
         </p>
       </div>
 
@@ -79,13 +75,7 @@ onMounted(async () => {
           href="/"
           class="inline-flex items-center gap-2 text-sm hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
         >
-          <HandDrawnMorph
-            :cycle="['arrow-left', 'arrow-uturn']"
-            trigger="hover"
-            :scale="0.65"
-            class="text-zinc-500 dark:text-zinc-400"
-          />
-          <span>home</span>
+          <span>← home</span>
         </a>
         <a
           href="/blog"

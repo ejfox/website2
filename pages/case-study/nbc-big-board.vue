@@ -88,11 +88,7 @@ usePageSeo({
         role="separator"
         aria-hidden="true"
       >
-        <HandDrawnMorph
-          :cycle="['star-6pt', 'star-6pt-2']"
-          trigger="hover"
-          class="text-zinc-500 dark:text-zinc-400"
-        />
+        <HandDrawn name="star-6pt" class="text-zinc-500 dark:text-zinc-400" />
       </div>
 
       <p class="more">

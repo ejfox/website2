@@ -539,17 +539,21 @@ useHead({
           :blurb="blurbFootnoteMarkers"
         >
           <p class="text-lg leading-9 max-w-prose">
-            Delete-driven development is the house style
-            <HandDrawn
+            Delete-driven development is the house style<HandDrawn
               name="circled-1"
               size="1.05em"
-              class="mx-0.5 align-baseline"
+              class="ml-0.5"
             />
-            and the sidenotes plugin is only {{ pluginLines }} lines
-            <HandDrawn name="circled-2" size="1.05em" class="mx-0.5" />
-            because complexity is the enemy
-            <HandDrawn name="circled-3" size="1.05em" class="mx-0.5" />
-            .
+            and the sidenotes plugin is only {{ pluginLines }} lines<HandDrawn
+              name="circled-2"
+              size="1.05em"
+              class="ml-0.5"
+            />
+            because complexity is the enemy.<HandDrawn
+              name="circled-3"
+              size="1.05em"
+              class="ml-0.5"
+            />
           </p>
         </Demo>
 
@@ -570,8 +574,7 @@ useHead({
               under pm2 — a
               <code class="text-lg">git pull</code>
               and a reload, no containers, no orchestration. It is gloriously
-              <HandDrawnMark placement="under"> boring </HandDrawnMark>
-              .
+              <HandDrawnMark placement="under">boring</HandDrawnMark>.
             </p>
           </div>
         </Demo>
@@ -601,8 +604,8 @@ useHead({
         <Demo n="4" title="A number worth circling" :blurb="blurbNumberCircled">
           <p class="text-xl md:text-2xl leading-loose max-w-prose">
             The blog has published
-            <HandDrawnMark> {{ fmt(blogWords) }} words </HandDrawnMark>
-            , across {{ fmt(blogPosts.length) }} posts.
+            <HandDrawnMark>{{ fmt(blogWords) }} words</HandDrawnMark>, across
+            {{ fmt(blogPosts.length) }} posts.
           </p>
         </Demo>
 
@@ -1124,8 +1127,7 @@ then read the logs and move on.</code></pre>
             <p class="text-xl leading-loose">
               Seeing my step count drop below 5,000 for days running is a clear
               sign I need to
-              <HandDrawnMark>touch grass</HandDrawnMark>
-              .
+              <HandDrawnMark>touch grass</HandDrawnMark>.
             </p>
             <figcaption
               class="mt-5 text-3xs uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
@@ -1191,8 +1193,7 @@ then read the logs and move on.</code></pre>
             >
               Instead of avoiding hard work or hard problems, we should make
               hard work
-              <HandDrawnMark placement="under">fun</HandDrawnMark>
-              .
+              <HandDrawnMark placement="under">fun</HandDrawnMark>.
             </blockquote>
             <figcaption
               class="relative mt-6 text-center text-3xs uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
@@ -1762,14 +1763,3 @@ then read the logs and move on.</code></pre>
     </div>
   </div>
 </template>
-
-<style scoped>
-/* ── Gallery hover ──────── */
-/* little life on hover — gallery tiles get a hand-jitter */
-.gallery-tile :deep(.hand-drawn) {
-  transition: transform 0.18s ease;
-}
-.gallery-tile:hover :deep(.hand-drawn) {
-  transform: rotate(-3deg) scale(1.08);
-}
-</style>

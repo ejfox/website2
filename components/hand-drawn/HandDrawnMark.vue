@@ -77,14 +77,15 @@ const SAFE_ERODE = {
 }
 
 // distinct (which-loop, tilt°, mirror) recipes; seq walks them so the first six marks
-// are guaranteed visually different before anything can repeat
+// are guaranteed visually different before anything can repeat. Tilt stays within
+// ±1.5°: more swings the loop's ends into the first and last letters.
 const VARIANTS = [
-  { ring: 0, rot: -3.5, flip: false },
-  { ring: 1, rot: 2.5, flip: true },
-  { ring: 0, rot: 3.5, flip: true },
-  { ring: 1, rot: -2, flip: false },
-  { ring: 0, rot: -1.5, flip: true },
-  { ring: 1, rot: 4, flip: false },
+  { ring: 0, rot: -1.5, flip: false },
+  { ring: 1, rot: 1, flip: true },
+  { ring: 0, rot: 1.5, flip: true },
+  { ring: 1, rot: -1, flip: false },
+  { ring: 0, rot: -0.5, flip: true },
+  { ring: 1, rot: 1.5, flip: false },
 ]
 const recipe = computed(() => VARIANTS[seq.value % VARIANTS.length])
 
@@ -99,7 +100,11 @@ const resolvedName = computed(() => {
 // nudge the underline's thickness up a touch as the phrase widens, so a stretched
 // scribble doesn't thin out to a hairline. stays between 0.26em and 0.4em.
 const markVars = computed(() => {
-  if (props.placement !== 'under') return {}
+  // rings are egg-shaped and narrow at the ends, so a long phrase needs more
+  // side room than a short word or its first/last letters poke through
+  if (props.placement === 'around') {
+    return { '--hd-reach': `${((width.value || 0) * 0.05).toFixed(1)}px` }
+  }
   const h = Math.min(0.4, Math.max(0.26, (width.value || 0) / 700 + 0.26))
   return { '--hd-under-h': `${h.toFixed(3)}em` }
 })
@@ -167,13 +172,18 @@ defineExpose({ replay })
   width: 100%;
   height: 100%;
 }
-/* wrap the whole word box — reach well into the spaces on either side so the
-   loop curves around the word instead of clipping the first/last letters */
+/* wrap the whole word box. The mark reserves as much margin as the loop
+   reaches past each side, so the ring stays in its own room and never crosses
+   a neighbouring word or the punctuation right after it */
+.hd-mark--around {
+  margin-inline: calc(0.55em + var(--hd-reach, 0px));
+}
+/* the drawn loop sits ~0.15em inside this box, so it ends inside the margin */
 .hd-mark--around .hd-mark__ink {
-  left: -0.8em;
-  right: -0.8em;
-  top: -0.42em;
-  bottom: -0.38em;
+  left: calc(-0.7em - var(--hd-reach, 0px));
+  right: calc(-0.7em - var(--hd-reach, 0px));
+  top: -0.58em;
+  bottom: -0.52em;
 }
 /* sit just below the baseline — height tracks width (via --hd-under-h) so a
    wide stretch reads as a line, not a sprawl */

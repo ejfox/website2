@@ -2,9 +2,9 @@
   @file HandDrawnMorph.vue
   @description Morphs smoothly between single-contour hand-drawn marks using
     anime.js svg.morphTo(). Use either reactively (:name) or with a self-contained
-    :cycle list triggered on hover or click. Falls back to static <HandDrawn>
+    :cycle list advanced on click. No hover animation, on purpose (EJ hates it). Falls back to static <HandDrawn>
     during SSR or for multi-path marks.
-  @props name?, cycle?, trigger ('none' | 'hover' | 'click'), size ('1.5rem'),
+  @props name?, cycle?, trigger ('none' | 'click'), size ('1.5rem'),
     duration (520), ease ('outBack(1.1)'), title ('')
   @emits change(name: string)
 -->
@@ -21,9 +21,9 @@ import {
 const props = defineProps({
   // Controlled asset name (reactive morph whenever this changes)
   name: { type: String, default: '' },
-  // Optional list of mark names to cycle through on hover or click
+  // Optional list of mark names to cycle through on click
   cycle: { type: Array, default: () => [] },
-  // 'none' (reactive :name only) | 'hover' (swap 0 <-> 1) | 'click' (advance cycle)
+  // 'none' (reactive :name only) | 'click' (advance cycle)
   trigger: { type: String, default: 'none' },
   // Optional explicit height; when omitted, renders at 100% native sheet scale
   size: { type: [Number, String], default: '' },
@@ -192,18 +192,6 @@ async function morphToName(nextName) {
   })
 }
 
-function handleMouseEnter() {
-  if (props.trigger !== 'hover' || props.cycle.length < 2) return
-  cycleIndex.value = 1
-  emit('change', activeName.value)
-}
-
-function handleMouseLeave() {
-  if (props.trigger !== 'hover' || props.cycle.length < 2) return
-  cycleIndex.value = 0
-  emit('change', activeName.value)
-}
-
 function handleClick() {
   if (props.trigger !== 'click' || props.cycle.length < 2) return
   cycleIndex.value = (cycleIndex.value + 1) % props.cycle.length
@@ -243,8 +231,6 @@ defineExpose({ step })
     :role="wrapperRole"
     :tabindex="wrapperTabindex"
     :aria-label="wrapperLabel"
-    @mouseenter="handleMouseEnter"
-    @mouseleave="handleMouseLeave"
     @click="handleClick"
     @keydown.enter.prevent="handleClick"
     @keydown.space.prevent="handleClick"
