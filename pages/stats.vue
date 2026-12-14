@@ -1,7 +1,7 @@
 <!--
   @file stats.vue
   @description /stats: personal metrics dashboard (GitHub, chess, typing,
-    music, films, books, analytics, gear…). Data: composables/useStats.ts
+    films, books, analytics, gear…). Data: composables/useStats.ts
     (/api/stats SSR-fetched; /api/stats-lite client-only, feeds the
     skeletons), kept live by
     composables/useLiveStats.ts; /api/github-commits for the commit matrix.
@@ -60,10 +60,6 @@ const LeetCodeStats = defineLazyHydrationComponent(
 const GistStats = defineLazyHydrationComponent(
   'visible',
   () => import('~/components/stats/GistStats.vue')
-)
-const LastFmStats = defineLazyHydrationComponent(
-  'visible',
-  () => import('~/components/stats/LastFmStats.vue')
 )
 const LetterboxdStats = defineLazyHydrationComponent(
   'visible',
@@ -140,12 +136,6 @@ const loadingSectionDefs = [
   },
   { title: 'LANGUAGES', rows: 3 },
   {
-    title: 'MUSIC',
-    rows: 4,
-    liteKey: 'musicScrobblesAllTime',
-    liteLabel: 'scrobbles all time',
-  },
-  {
     title: 'FILMS',
     rows: 3,
     liteKey: 'letterboxdFilmsAllTime',
@@ -173,7 +163,7 @@ const stats = computed(() => rawStats.value)
 const statsDescription = computed(() => {
   const s = stats.value
   if (!s)
-    return 'Live personal metrics from GitHub, Chess.com, Monkeytype, Last.fm, and writing output.'
+    return 'Live personal metrics from GitHub, Chess.com, Monkeytype and writing output.'
 
   const parts = []
   if (s.github?.stats?.totalCommits)
@@ -190,8 +180,8 @@ const statsDescription = computed(() => {
   if (s.blog?.posts?.total) parts.push(`${s.blog.posts.total} posts`)
 
   return parts.length > 0
-    ? `${parts.join(' • ')} — GitHub, Chess.com, Monkeytype, Last.fm, RescueTime`
-    : 'Live personal metrics from GitHub, Chess.com, Monkeytype, Last.fm, and writing output.'
+    ? `${parts.join(' • ')} — GitHub, Chess.com, Monkeytype, RescueTime`
+    : 'Live personal metrics from GitHub, Chess.com, Monkeytype and writing output.'
 })
 
 // Newest timestamp across sources, as YYYY-MM-DD (shown in ?simple mode).
@@ -204,8 +194,6 @@ const statsUpdated = computed(() => {
   if (s.chess?.lastUpdated) dates.push(new Date(s.chess.lastUpdated).getTime())
   if (s.monkeyType?.lastUpdated)
     dates.push(new Date(s.monkeyType.lastUpdated).getTime())
-  if (s.lastfm?.lastUpdated)
-    dates.push(new Date(s.lastfm.lastUpdated).getTime())
   if (!dates.length) return ''
   return new Date(Math.max(...dates)).toISOString().split('T')[0]
 })
@@ -242,7 +230,6 @@ usePageSeo({
 const route = useRoute()
 
 const { getAllPosts } = useProcessedMarkdown()
-const { formatNumber } = numberFormat()
 
 // Load all commits for the matrix visualization (below-the-fold, ~700KB).
 // Client-only, and only once the art piece is ~1 screen away: most visitors
@@ -428,7 +415,6 @@ const statsSections = [
   { id: 'writing', text: 'Writing' },
   { id: 'productivity', text: 'Productivity' },
   { id: 'languages', text: 'Languages' },
-  { id: 'music', text: 'Music' },
   { id: 'films', text: 'Films' },
   { id: 'books', text: 'Books' },
   { id: 'website', text: 'Analytics' },
@@ -536,7 +522,7 @@ definePageMeta({
       </div>
       <div class="text-3xs text-zinc-500 dark:text-zinc-500 px-2">
         Updated {{ statsUpdated || 'live' }} · sources: GitHub, Chess.com,
-        Monkeytype, Last.fm, RescueTime
+        Monkeytype, RescueTime
       </div>
 
       <!-- Error state for simple mode -->
@@ -706,83 +692,6 @@ definePageMeta({
             format="percentage"
           />
         </StatsStatSection>
-
-        <!-- Last.fm Stats -->
-        <div v-if="stats.lastfm" class="stack-1">
-          <StatsStatSection title="MUSIC" :show="true">
-            <StatsStatRow
-              label="Scrobbles"
-              :value="stats.lastfm.stats?.totalScrobbles || 0"
-            />
-            <StatsStatRow
-              label="Artists this month"
-              :value="stats.lastfm.stats?.uniqueArtists || 0"
-            />
-            <StatsStatRow
-              label="Daily Avg"
-              :value="stats.lastfm.stats?.averagePerDay || 0"
-              format="decimal"
-              :decimals="1"
-            />
-            <StatsStatRow
-              label="Tracks this month"
-              :value="stats.lastfm.stats?.uniqueTracks || 0"
-            />
-          </StatsStatSection>
-          <!-- Now Playing / Recent -->
-          <div
-            v-if="stats.lastfm.recentTracks?.tracks?.[0]"
-            class="mt-2 text-xs"
-          >
-            <div class="flex items-baseline gap-2">
-              <div class="text-zinc-500">NOW</div>
-              <div class="truncate">
-                {{ stats.lastfm.recentTracks.tracks[0].name }} -
-                {{ stats.lastfm.recentTracks.tracks[0].artist?.name }}
-              </div>
-            </div>
-          </div>
-
-          <!-- Top Artists -->
-          <div v-if="stats.lastfm.topArtists?.artists" class="mt-4">
-            <div class="text-xs text-zinc-500 mb-2">TOP_ARTISTS</div>
-            <div class="space-y-0.5">
-              <div
-                v-for="(artist, index) in stats.lastfm.topArtists.artists.slice(
-                  0,
-                  3
-                )"
-                :key="`artist-${index}`"
-                class="flex items-baseline justify-between text-xs"
-              >
-                <div class="truncate">{{ index + 1 }}. {{ artist.name }}</div>
-                <div class="text-zinc-500 tabular-nums">
-                  {{ formatNumber(Number(artist.playcount)) }}x
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Top Tracks -->
-          <div v-if="stats.lastfm.topTracks?.tracks" class="mt-4">
-            <div class="text-xs text-zinc-500 mb-2">TOP_TRACKS</div>
-            <div class="space-y-0.5">
-              <div
-                v-for="(track, index) in stats.lastfm.topTracks.tracks.slice(
-                  0,
-                  3
-                )"
-                :key="`track-${index}`"
-                class="flex items-baseline justify-between text-xs"
-              >
-                <div class="truncate">{{ index + 1 }}. {{ track.name }}</div>
-                <div class="text-zinc-500 tabular-nums">
-                  {{ formatNumber(Number(track.playcount)) }}x
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -977,17 +886,6 @@ definePageMeta({
               class="break-inside-avoid"
             >
               <DuolingoStats key="duolingo" :stats="stats" />
-            </StatSection>
-
-            <!-- Music -->
-            <StatSection
-              v-if="stats.lastfm"
-              id="music"
-              key="music-section"
-              title="MUSIC"
-              class="break-inside-avoid"
-            >
-              <LastFmStats key="lastfm" :stats="stats.lastfm" />
             </StatSection>
 
             <!-- Films -->

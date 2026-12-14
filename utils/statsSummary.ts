@@ -4,8 +4,8 @@
  * built from the /api/stats payload. Pure: same stats + same `now` → same
  * string. Clauses link to the page's section anchors, so the result is HTML
  * (rendered with v-html). Used by pages/stats.vue.
- * Text from the APIs (e.g. the Last.fm artist name) is escaped with
- * escapeHtml() before it goes into that HTML.
+ * Clauses carry only numbers and fixed words, never API text, so nothing
+ * needs escaping. Escape it if a clause ever interpolates API strings.
  */
 import type { StatsResponse } from '~/types/stats'
 import { formatNumber } from '~/utils/numberFormat'
@@ -19,14 +19,6 @@ const pluralize = (count: number, singular: string, plural?: string) => {
   if (count === 1) return `${count} ${singular}`
   return `${count} ${plural || singular + 's'}`
 }
-
-const escapeHtml = (str: string) =>
-  str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
 
 // Helper to create summary links
 const link = (href: string, text: string) =>
@@ -52,7 +44,6 @@ export function buildStatsSummary(
   const chess = stats.chess?.recentGames
   const monkeyType = stats.monkeyType?.typingStats
   const gists = stats.gists?.recentGists
-  const lastfm = stats.lastfm?.recentTracks?.tracks
   const letterboxd = stats.letterboxd?.films
   const rescueTime = stats.rescueTime?.week
   const website = stats.website?.stats
@@ -144,23 +135,6 @@ export function buildStatsSummary(
     })
     if (recentGists.length > 0) {
       clauses.push(`created ${recentGists.length} ${link('gists', 'gists')}`)
-    }
-  }
-
-  // Recent music listening (last.fm recent tracks)
-  if (lastfm?.length && lastfm[0]?.date) {
-    const recentTracks = lastfm.filter((track) => {
-      if (!track.date) return false
-      const trackDate = new Date(Number.parseInt(track.date.uts) * 1000)
-      return trackDate >= oneWeekAgo()
-    })
-    if (recentTracks.length > 0) {
-      const topArtist = recentTracks[0]?.artist?.name
-      const artistNote = topArtist
-        ? ` (mostly ${escapeHtml(String(topArtist))})`
-        : ''
-      const musicText = `listened to ${recentTracks.length}`
-      clauses.push(`${musicText} ${link('music', 'tracks')}${artistNote}`)
     }
   }
 

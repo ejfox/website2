@@ -135,9 +135,9 @@ export default defineEventHandler(async () => {
         description: 'Commit history, repositories, contributions',
       },
       activity: {
-        sources: ['LastFM', 'Chess.com', 'RescueTime'],
+        sources: ['Chess.com', 'RescueTime'],
         realtime: true,
-        description: 'Music, chess games, productivity metrics',
+        description: 'Chess games, productivity metrics',
       },
     },
 

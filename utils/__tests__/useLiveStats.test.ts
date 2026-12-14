@@ -5,7 +5,7 @@ const base = {
   generated: '2026-10-20T16:00:00.000Z',
   github: { stats: { totalCommits: 100 } },
   chess: { currentRating: { blitz: 1200 } },
-  lastfm: { recentTracks: { tracks: [{ name: 'a' }] } },
+  letterboxd: { films: [{ title: 'a' }] },
   blog: { totalPosts: 10 },
 }
 
@@ -20,8 +20,8 @@ describe('changedSections', () => {
   })
   it('flags only the section for sources not in the top row', () => {
     const next = structuredClone(base)
-    next.lastfm.recentTracks.tracks[0].name = 'b'
-    expect(changedSections(base, next)).toEqual(['music'])
+    next.letterboxd.films[0].title = 'b'
+    expect(changedSections(base, next)).toEqual(['films'])
   })
   it('ignores bookkeeping keys like generated', () => {
     expect(

@@ -119,7 +119,6 @@ have no URL caller but are very much alive.
 | `gist-stats` | Gist language stats | `stats` (import) | calls `/api/gists` |
 | `repos/[slug]` | One repo detail | `pages/github/[slug]` | `data/github-repos/*.json` + `data/github-commits.json` (pre-generated, no live GitHub) |
 | `chess` | Chess.com ratings | `stats`, `stats-lite` (import) | `CHESS_USERNAME` |
-| `lastfm` | Scrobbles/top artists | `stats-lite` (import) | `LASTFM_API_KEY` (EMPTY-CATCH) |
 | `letterboxd` | Films watched | `stats`, `stats-lite` (import), `now` | RSS (15-min cache, EMPTY-CATCH) |
 | `goodreads` | Books read | `stats` (import) | RSS (EMPTY-CATCH) |
 | `discogs` | Vinyl collection | `stats-lite` (import) | `DISCOGS_TOKEN` (EMPTY-CATCH) |

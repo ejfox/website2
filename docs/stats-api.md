@@ -67,8 +67,6 @@ Returns minimal, top-level metrics only:
   "blogPostsCalMonth": 3,
   "blogPostsAllTime": 43,
   "blogWordsCalMonth": 4200,
-  "musicScrobblesAllTime": 52341,
-  "musicTopArtistAllTime": "Radiohead",
   "rescueTimeLast7dHours": 42.5,
   "rescueTimeLast7dProductivePct": 68.3,
   "gearItemsTotal": 70,
@@ -101,10 +99,6 @@ Returns minimal, top-level metrics only:
 - `blogPostsCalMonth` - Posts published in current calendar month
 - `blogPostsAllTime` - Total published posts (all time)
 - `blogWordsCalMonth` - Words written in current calendar month
-
-### Music (Last.fm) Metrics
-- `musicScrobblesAllTime` - Total scrobbles (all time)
-- `musicTopArtistAllTime` - Most played artist name (all time)
 
 ### Time Tracking (RescueTime) Metrics
 - `rescueTimeLast7dHours` - Total hours tracked in last 7 days
@@ -165,7 +159,6 @@ Data freshness varies by source:
 - **GitHub:** Near real-time
 - **Chess.com:** Updates after each game
 - **Blog:** Immediate after publishing
-- **Music:** Scrobbles within minutes
 - **RescueTime:** Updated hourly
 - **Gear:** Manual updates only
 - **Website Analytics:** Real-time

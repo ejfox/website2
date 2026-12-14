@@ -122,28 +122,11 @@ describe('stats-lite endpoint', () => {
     expect(safeNumber([])).toBeUndefined()
   })
 
-  it('safeString helper should handle various input types', () => {
-    // Simulate the safeString function from stats-lite.get.ts
-    function safeString(value: unknown): string | undefined {
-      if (typeof value === 'string' && value.length > 0) return value
-      return undefined
-    }
-
-    expect(safeString('hello')).toBe('hello')
-    expect(safeString('Radiohead')).toBe('Radiohead')
-    expect(safeString('')).toBeUndefined()
-    expect(safeString(null)).toBeUndefined()
-    expect(safeString(undefined)).toBeUndefined()
-    expect(safeString(123)).toBeUndefined()
-    expect(safeString({})).toBeUndefined()
-  })
-
   it('should include all expected metric categories', () => {
     const expectedCategories = [
       'github',
       'chess',
       'blog',
-      'music',
       'rescueTime',
       'gear',
       'website',
@@ -155,7 +138,6 @@ describe('stats-lite endpoint', () => {
       'githubContributionsAllTime',
       'chessRatingRapid',
       'blogPostsCalMonth',
-      'musicScrobblesAllTime',
       'rescueTimeLast7dHours',
       'gearItemsTotal',
       'websitePageviewsCalMonth',

@@ -25,7 +25,6 @@ describe('buildStatsSummary', () => {
         `${a('chess', 'played')} 3 chess games (2 wins), ` +
         `${a('typing', 'typed')} at 166.41 WPM, ` +
         `created 1 ${a('gists', 'gists')}, ` +
-        `listened to 3 ${a('music', 'tracks')} (mostly Hamdi), ` +
         `watched 2 ${a('films', 'films')}, ` +
         `logged 31 ${a('productivity', 'productive hours')}, ` +
         `and gained 468 ${a('website', 'pageviews')}.`
@@ -75,7 +74,6 @@ describe('buildStatsSummary', () => {
     s.monkeyType.typingStats.recentTests =
       s.monkeyType.typingStats.recentTests.slice(2)
     s.gists.recentGists = s.gists.recentGists.slice(1)
-    s.lastfm.recentTracks.tracks = s.lastfm.recentTracks.tracks.slice(3)
     s.letterboxd.films = [s.letterboxd.films[0], ...s.letterboxd.films.slice(3)]
     delete s.rescueTime
     delete s.website
@@ -115,21 +113,5 @@ describe('buildStatsSummary', () => {
     ).toBe(
       `This week I've ${a('writing', 'written')} 1,234 words across 1 post and ${a('chess', 'played')} 1 chess games (1 win).`
     )
-  })
-
-  it('skips music entirely when the first last.fm track is now-playing', () => {
-    const s = clone(statsFixture) as any
-    s.lastfm.recentTracks.tracks.unshift({ name: 'np', artist: { name: 'X' } })
-    const text = buildStatsSummary(s, STATS_NOW).text
-    expect(text).not.toContain('#music')
-    expect(text).toContain(`watched 2 ${a('films', 'films')}`)
-  })
-
-  it('escapes the Last.fm artist name', () => {
-    const s = clone(statsFixture) as any
-    s.lastfm.recentTracks.tracks[0].artist.name = '<img src=x onerror=alert(1)>'
-    const text = buildStatsSummary(s, STATS_NOW).text
-    expect(text).not.toContain('<img')
-    expect(text).toContain('(mostly &lt;img src=x onerror=alert(1)&gt;)')
   })
 })

@@ -23,7 +23,7 @@ export default defineCachedEventHandler(
 
     // Fall back to process.env at runtime: production builds on the GH runner
     // without secrets, so the baked runtimeConfig value is empty and the real
-    // key only exists in the VPS .env (same pattern as lastfm/github endpoints).
+    // key only exists in the VPS .env (same pattern as the github endpoint).
     const calcomApiKey = config.calcomApiKey || process.env.CAL_COM_API_KEY
 
     if (!calcomApiKey) {

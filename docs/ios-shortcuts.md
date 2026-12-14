@@ -56,9 +56,6 @@ Set Variable: Posts
 Get Dictionary Value "blogWordsCalMonth" from Contents
 Set Variable: Words
 
-Get Dictionary Value "musicScrobblesAllTime" from Contents
-Set Variable: Scrobbles
-
 Get Dictionary Value "chessGamesAllTime" from Contents
 Set Variable: Games
 
@@ -66,7 +63,6 @@ Set Variable: Games
 Text:
 📈 Weekly Summary
 ✍️ Blog: [Posts] posts, [Words] words
-🎵 Music: [Scrobbles] scrobbles
 ♟️ Chess: [Games] total games
 
 Share with Text
@@ -203,9 +199,6 @@ Set Variable: Posts
 Get Dictionary Value "githubContributionsAllTime" from Contents
 Set Variable: Contributions
 
-Get Dictionary Value "musicScrobblesAllTime" from Contents
-Set Variable: Scrobbles
-
 # Get current time
 Get Current Date
 Format Date with "EEEE, MMMM d"
@@ -219,7 +212,6 @@ Text:
 ♟️ Chess Rating: [Chess]
 ✍️ Blog Posts: [Posts]
 💻 GitHub: [Contributions]
-🎵 Scrobbles: [Scrobbles]
 
 Share with Text
 ```
@@ -273,9 +265,6 @@ Quick reference of available fields (with precise time periods and units):
 
 **Blog (calendar month + all time)**
 - `blogPostsCalMonth`, `blogPostsAllTime`, `blogWordsCalMonth`
-
-**Last.fm (all time)**
-- `musicScrobblesAllTime`, `musicTopArtistAllTime`
 
 **RescueTime (last 7 days)**
 - `rescueTimeLast7dHours`, `rescueTimeLast7dProductivePct`

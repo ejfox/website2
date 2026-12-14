@@ -609,16 +609,6 @@ export const apiCatalog: ApiRoute[] = [
   },
   {
     method: 'GET',
-    path: '/api/lastfm',
-    group: 'Stats & metrics',
-    summary: 'Scrobbles / top artists',
-    consumer: 'aggregated',
-    consumedBy: 'stats-lite',
-    deps: 'LASTFM_API_KEY',
-    health: 'empty-catch',
-  },
-  {
-    method: 'GET',
     path: '/api/paperclip',
     group: 'Stats & metrics',
     summary: 'Paperclip presence emoji (seeds SSR; browser goes live via SSE)',

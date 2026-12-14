@@ -1,7 +1,7 @@
 /**
  * @file notConfigured.ts
  * @description Quiet "credential not set" handling for the vendor stats
- *   handlers (server/api/{github,lastfm,chess,monkeytype,…}.get.ts) and the
+ *   handlers (server/api/{github,chess,monkeytype,…}.get.ts) and the
  *   /api/stats aggregator that fans out to them.
  *
  * Missing credentials are expected in local dev (the real keys live in the VPS
