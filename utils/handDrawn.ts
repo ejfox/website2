@@ -15,7 +15,7 @@
  */
 import manifest from '~/assets/hand-drawn/manifest.json'
 
-export interface HandDrawnAsset {
+interface HandDrawnAsset {
   name: string
   group: string
   sub: string
@@ -26,8 +26,7 @@ export interface HandDrawnAsset {
   h: number
 }
 
-export const handDrawnAssets = manifest as HandDrawnAsset[]
-const byName = new Map(handDrawnAssets.map((a) => [a.name, a]))
+const byName = new Map(manifest.map((a) => [a.name, a]))
 
 export function findHandDrawnAsset(name: string): HandDrawnAsset | undefined {
   return byName.get(name)
@@ -103,20 +102,56 @@ export function stippleMark(index: number): {
   }
 }
 
-export const HAND_DRAWN_SPRITE_URL = '/hand-drawn/sprite.svg?v=2'
+// All rings keep a small tilt. A tighter loop pinches the ends of long phrases.
+const rings = [
+  { rot: -1.5, flip: false },
+  { rot: 1, flip: true },
+  { rot: 1.5, flip: true },
+  { rot: -1, flip: false },
+  { rot: -0.5, flip: true },
+  { rot: 1.5, flip: false },
+]
 
-/**
- * Unified physical scale factor for the scanned notebook sheet (master.svg).
- * Using one constant across every mark keeps the original pen stroke weight
- * and relative proportions consistent whenever `size` is omitted.
- */
-export const HAND_DRAWN_SCALE = 0.65
+export function handDrawnRing(width: number, seq: number) {
+  const { rot, flip } = rings[seq % rings.length]
+  let transform = `rotate(${rot}deg)`
+  if (flip) transform += ' scaleX(-1)'
+  let reach = `${(width * 0.09).toFixed(1)}px`
+  let name = 'circle-md'
+  let erode = 1.1
+  if (width > 108) {
+    name = 'circle-lg'
+    erode = 1.15
+    // Level the large scan's slant so it clears tall letters at both ends.
+    transform = 'rotate(1.5deg) translateY(-0.1em)'
+    if (flip) transform = 'scaleX(-1) ' + transform
+    // Give long, narrow lines extra room without widening larger type.
+    reach = `max(${reach}, ${(width / 3).toFixed(1)}px - 2em)`
+  } else if (width <= 52 || seq % 2) {
+    name = 'circle-sm'
+    erode = 1
+    // The small scan has wider blank borders. Expand its ink inside
+    // the same margins so the word stays put as the loops alternate.
+    transform += ' scale(1.3, 1.08)'
+  }
+  return { name, erode, transform, reach }
+}
 
-/** Compute the default rendered CSS dimensions (px) at native sheet scale. */
-export function nativeHandDrawnDims(
-  asset: HandDrawnAsset,
+// v2 added per-asset groups. Bump if the sprite ids change.
+const HAND_DRAWN_SPRITE_URL = '/hand-drawn/sprite.svg?v=2'
+const HAND_DRAWN_SCALE = 0.65
+
+/** Explicit height keeps the aspect ratio. Otherwise preserve the sheet's pen weight. */
+export function handDrawnDims(
+  asset: Pick<HandDrawnAsset, 'w' | 'h'>,
+  size?: string | number,
   scale = 1
-): { width: string; height: string } {
+) {
+  if (size || size === 0) {
+    let height = String(size)
+    if (typeof size === 'number') height += 'px'
+    return { height, width: `calc(${height} * ${asset.w / asset.h})` }
+  }
   const factor = HAND_DRAWN_SCALE * scale
   return {
     width: `${(asset.w * factor).toFixed(1)}px`,
@@ -124,20 +159,11 @@ export function nativeHandDrawnDims(
   }
 }
 
-/**
- * Tiny inline boot snippet injected once into <head> on SSR pages that render
- * <HandDrawn>. Starts fetching + injecting the sprite during HTML parse, before
- * Nuxt/Vite JS finishes downloading and hydrating — eliminates the multi-second
- * blank-mark gap. Exposes window.__hdSpritePromise so ensureHandDrawnSprite()
- * shares the same in-flight request.
- */
+// Start the shared request at bodyOpen, before Vue hydrates.
 export const HAND_DRAWN_BOOT_SCRIPT = `(function(){if(document.getElementById('hd-sprite-root')||window.__hdSpritePromise)return;window.__hdSpritePromise=fetch('${HAND_DRAWN_SPRITE_URL}').then(function(r){return r.text()}).then(function(s){function put(){if(document.getElementById('hd-sprite-root'))return;var d=document.createElement('div');d.id='hd-sprite-root';d.setAttribute('aria-hidden','true');d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';d.innerHTML=s;document.body.appendChild(d)}if(document.body)put();else document.addEventListener('DOMContentLoaded',put,{once:true})}).catch(function(){window.__hdSpritePromise=null})})();`
 
-let spriteState: 'idle' | 'loading' | 'ready' = 'idle'
-let spritePromise: Promise<void> | null = null
-
-export type DrawGesture = 'loop' | 'box' | 'ltr' | 'rtl' | 'ttb' | 'btt'
-export type DrawMode = boolean | 'auto' | DrawGesture
+type DrawGesture = 'loop' | 'box' | 'ltr' | 'rtl' | 'ttb' | 'btt'
+type DrawMode = boolean | 'auto' | DrawGesture
 
 /** True when the user prefers reduced motion (safe to call during SSR). */
 export function prefersReducedMotion(): boolean {
@@ -216,31 +242,17 @@ export function buildDrawMaskPath(
     }
   }
 
-  if (gesture === 'rtl') {
-    return {
-      d: `M ${(x + w + 4).toFixed(2)} ${cy.toFixed(2)} L ${(x - 4).toFixed(2)} ${cy.toFixed(2)}`,
-      strokeWidth: Number((h * 1.4).toFixed(2)),
-    }
+  if (gesture === 'ttb' || gesture === 'btt') {
+    let start = y - 4
+    let end = y + h + 4
+    if (gesture === 'btt') [start, end] = [end, start]
+    return { d: `M ${cx} ${start} V ${end}`, strokeWidth: w * 1.4 }
   }
 
-  if (gesture === 'ttb') {
-    return {
-      d: `M ${cx.toFixed(2)} ${(y - 4).toFixed(2)} L ${cx.toFixed(2)} ${(y + h + 4).toFixed(2)}`,
-      strokeWidth: Number((w * 1.4).toFixed(2)),
-    }
-  }
-
-  if (gesture === 'btt') {
-    return {
-      d: `M ${cx.toFixed(2)} ${(y + h + 4).toFixed(2)} L ${cx.toFixed(2)} ${(y - 4).toFixed(2)}`,
-      strokeWidth: Number((w * 1.4).toFixed(2)),
-    }
-  }
-
-  return {
-    d: `M ${(x - 4).toFixed(2)} ${cy.toFixed(2)} L ${(x + w + 4).toFixed(2)} ${cy.toFixed(2)}`,
-    strokeWidth: Number((h * 1.4).toFixed(2)),
-  }
+  let start = x - 4
+  let end = x + w + 4
+  if (gesture === 'rtl') [start, end] = [end, start]
+  return { d: `M ${start} ${cy} H ${end}`, strokeWidth: h * 1.4 }
 }
 
 const normalizedPathCache = new Map<string, string>()
@@ -301,30 +313,12 @@ export function extractNormalizedPathD(
 /** Inject the shared geometry into the document once (client only, idempotent). */
 export function ensureHandDrawnSprite(): Promise<void> {
   if (typeof document === 'undefined') return Promise.resolve()
-  if (spriteState === 'ready' || document.getElementById('hd-sprite-root')) {
-    spriteState = 'ready'
-    return Promise.resolve()
-  }
   const win = window as Window & { __hdSpritePromise?: Promise<void> | null }
-  if (win.__hdSpritePromise) {
-    return win.__hdSpritePromise.then(() => {
-      if (document.getElementById('hd-sprite-root')) {
-        spriteState = 'ready'
-      }
-    })
-  }
-  if (spritePromise) return spritePromise
-
-  spriteState = 'loading'
-  // ?v= busts browser/Cloudflare caches: bump it whenever the sprite's ids change
-  // (v2 = per-asset groups; old cached copies only have #hd-ink → blank marks)
-  spritePromise = fetch(HAND_DRAWN_SPRITE_URL)
+  if (win.__hdSpritePromise) return win.__hdSpritePromise
+  if (document.getElementById('hd-sprite-root')) return Promise.resolve()
+  win.__hdSpritePromise = fetch(HAND_DRAWN_SPRITE_URL)
     .then((r) => r.text())
     .then((svg) => {
-      if (document.getElementById('hd-sprite-root')) {
-        spriteState = 'ready'
-        return
-      }
       const holder = document.createElement('div')
       holder.id = 'hd-sprite-root'
       holder.setAttribute('aria-hidden', 'true')
@@ -332,13 +326,11 @@ export function ensureHandDrawnSprite(): Promise<void> {
         'position:absolute;width:0;height:0;overflow:hidden'
       holder.innerHTML = svg
       document.body.appendChild(holder)
-      spriteState = 'ready'
     })
     .catch(() => {
-      spriteState = 'idle'
-      spritePromise = null
+      win.__hdSpritePromise = null
     })
-  return spritePromise
+  return win.__hdSpritePromise
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
@@ -350,7 +342,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg'
  */
 export function createHandDrawnEl(
   name: string,
-  opts: { size?: string; className?: string; title?: string } = {}
+  opts: { size?: string; title?: string } = {}
 ): SVGSVGElement | null {
   const a = findHandDrawnAsset(name)
   if (!a) return null
@@ -359,12 +351,8 @@ export function createHandDrawnEl(
   const svg = document.createElementNS(SVG_NS, 'svg')
   svg.setAttribute('viewBox', handDrawnViewBox(a))
   svg.setAttribute('preserveAspectRatio', 'xMidYMid meet')
-  svg.setAttribute(
-    'class',
-    `hand-drawn${opts.className ? ' ' + opts.className : ''}`
-  )
-  svg.style.height = size
-  svg.style.width = `calc(${size} * ${a.w / a.h})`
+  svg.setAttribute('class', 'hand-drawn')
+  Object.assign(svg.style, handDrawnDims(a, size))
   svg.style.display = 'inline-block'
   svg.style.verticalAlign = '-0.18em'
   svg.style.overflow = 'hidden'

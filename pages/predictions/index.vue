@@ -117,7 +117,6 @@ const ledgerPips = computed(() =>
       }
       return {
         slug: p.slug,
-        status: p.status,
         mark,
         cls,
         label: `${p.confidence}% · ${p.status} · ${p.statement}`,
@@ -265,7 +264,7 @@ usePageSeo({
               :to="`/predictions/${pip.slug}`"
               :class="pip.cls"
               :title="pip.label"
-              class="inline-flex items-center hover:scale-125 transition-transform no-underline"
+              class="inline-flex items-center no-underline"
             >
               <HandDrawn :name="pip.mark" />
             </NuxtLink>
@@ -538,7 +537,10 @@ usePageSeo({
              clamped to 2–5. -->
         <div class="mb-6">
           <div class="relative inline-block w-full max-w-xs">
-            <svg viewBox="0 0 100 100" class="w-full h-auto aspect-square">
+            <svg
+              viewBox="0 0 100 100"
+              class="w-full h-auto aspect-square overflow-visible"
+            >
               <line
                 x1="0"
                 y1="100"
@@ -571,10 +573,7 @@ usePageSeo({
                 :cx="bucket.expected"
                 :cy="100 - bucket.accuracy"
                 :r="Math.max(2, Math.min(5, bucket.count))"
-                :class="
-                  Math.abs(bucket.delta) <= 10 ? 'fill-success' : 'fill-error'
-                "
-                class="opacity-80 cursor-default"
+                class="fill-current text-zinc-900 dark:text-zinc-100 opacity-80 cursor-default"
               >
                 <title>
                   {{ bucket.label }}: {{ bucket.accuracy }}% actual (n={{
@@ -595,7 +594,7 @@ usePageSeo({
               name="arrow-bend-down-right"
               :scale="0.55"
               label="perfect"
-              label-side="top"
+              label-side="left"
               draw
               class="text-zinc-500 dark:text-zinc-400"
             />
@@ -776,7 +775,7 @@ usePageSeo({
             <a
               v-if="activePredictions.length > 0"
               href="#"
-              class="block font-mono text-3xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors"
+              class="block font-mono text-3xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
               @click.prevent="scrollToEl('active')"
             >
               Active · {{ activePredictions.length }}
@@ -784,7 +783,7 @@ usePageSeo({
             <a
               v-if="resolvedPredictions.length > 0"
               href="#"
-              class="block font-mono text-3xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors"
+              class="block font-mono text-3xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
               @click.prevent="scrollToEl('resolved')"
             >
               Resolved · {{ resolvedPredictions.length }}
@@ -792,7 +791,7 @@ usePageSeo({
             <a
               v-if="transformedPredictions.length > 0"
               href="#"
-              class="block font-mono text-3xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors"
+              class="block font-mono text-3xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
               @click.prevent="scrollToEl('changelog')"
             >
               Changelog
@@ -800,7 +799,7 @@ usePageSeo({
             <a
               v-if="signedBuckets.length"
               href="#"
-              class="block font-mono text-3xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors"
+              class="block font-mono text-3xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
               @click.prevent="scrollToEl('calibration')"
             >
               Calibration

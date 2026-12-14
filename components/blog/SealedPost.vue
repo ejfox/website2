@@ -84,32 +84,26 @@ const message = computed(() => {
 
 <template>
   <div class="sealed-post">
-    <div v-if="state === 'opening'" class="sealed-post__status">
-      <span class="sealed-post__lock" aria-hidden="true">
-        <HandDrawn
-          name="box-divided"
-          class="text-zinc-500 dark:text-zinc-400"
-        />
-      </span>
-      <p>Opening…</p>
-    </div>
-
-    <div v-else class="sealed-post__status">
+    <div class="sealed-post__status">
       <span class="sealed-post__lock" aria-hidden="true">
         <HandDrawn
           name="box-divided"
           class="text-zinc-500 dark:text-zinc-400"
         />
         <HandDrawn
+          v-if="state !== 'opening'"
           name="mark-question"
           class="text-zinc-500 dark:text-zinc-400 ml-1.5"
         />
       </span>
-      <p class="sealed-post__message">{{ message }}</p>
-      <p class="sealed-post__note">
-        Nothing is stored on the server that could open this — the key only ever
-        exists in the link.
-      </p>
+      <p v-if="state === 'opening'">Opening…</p>
+      <template v-else>
+        <p class="sealed-post__message">{{ message }}</p>
+        <p class="sealed-post__note">
+          Nothing is stored on the server that could open this — the key only
+          ever exists in the link.
+        </p>
+      </template>
     </div>
   </div>
 </template>

@@ -210,18 +210,18 @@ usePageSeo({
           If this resonates, let's talk. If it doesn't, we're probably not a
           fit—and that's fine.
         </p>
-        <div class="flex gap-4">
+        <div class="flex flex-wrap sm:flex-nowrap gap-2 sm:gap-4">
           <NuxtLink
             to="/calendar"
             data-umami-event="consulting-book"
             data-umami-event-location="process"
-            class="inline-block bg-zinc-900 dark:bg-zinc-100 text-zinc-100 dark:text-zinc-900 px-4 py-2 rounded font-mono text-sm hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+            class="inline-block bg-zinc-900 dark:bg-zinc-100 text-zinc-100 dark:text-zinc-900 px-4 py-2 rounded font-mono text-sm hover:bg-zinc-700 dark:hover:bg-zinc-300"
           >
             Book a Call
           </NuxtLink>
           <NuxtLink
             to="/consulting"
-            class="inline-block border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 px-4 py-2 rounded font-mono text-sm hover:border-zinc-500 transition-colors"
+            class="inline-block border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 px-4 py-2 rounded font-mono text-sm hover:border-zinc-500"
           >
             See Services
           </NuxtLink>

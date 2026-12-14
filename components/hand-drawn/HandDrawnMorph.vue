@@ -1,274 +1,89 @@
-<!--
-  @file HandDrawnMorph.vue
-  @description Morphs smoothly between single-contour hand-drawn marks using
-    anime.js svg.morphTo(). Use either reactively (:name) or with a self-contained
-    :cycle list advanced on click. No hover animation, on purpose (EJ hates it). Falls back to static <HandDrawn>
-    during SSR or for multi-path marks.
-  @props name?, cycle?, trigger ('none' | 'click'), size ('1.5rem'),
-    duration (520), ease ('outBack(1.1)'), title ('')
-  @emits change(name: string)
--->
+<!-- Click to advance. Keep the original sprite for SSR and multi-path marks. -->
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import {
-  HAND_DRAWN_SCALE,
   ensureHandDrawnSprite,
   extractNormalizedPathD,
   findHandDrawnAsset,
+  handDrawnDims,
   prefersReducedMotion,
 } from '~/utils/handDrawn'
 
 const props = defineProps({
-  // Controlled asset name (reactive morph whenever this changes)
-  name: { type: String, default: '' },
-  // Optional list of mark names to cycle through on click
-  cycle: { type: Array, default: () => [] },
-  // 'none' (reactive :name only) | 'click' (advance cycle)
-  trigger: { type: String, default: 'none' },
-  // Optional explicit height; when omitted, renders at 100% native sheet scale
+  cycle: { type: Array, required: true },
   size: { type: [Number, String], default: '' },
   scale: { type: Number, default: 1 },
-  duration: { type: Number, default: 520 },
-  ease: { type: String, default: 'outBack(1.1)' },
-  title: { type: String, default: '' },
 })
-
 const emit = defineEmits(['change'])
+const index = ref(0)
+const name = computed(() => props.cycle[index.value])
+const path = ref(null)
+const target = ref(null)
+const d = ref('')
+let animation
 
-const cycleIndex = ref(0)
-const pathRef = ref(null)
-const targetRef = ref(null)
-const currentD = ref('')
-const ready = ref(false)
-
-const activeName = computed(() => {
-  if (props.cycle.length > 0) {
-    return props.cycle[cycleIndex.value % props.cycle.length]
-  }
-  return props.name
-})
-
-// Envelope of all assets in this morph so wide marks (arrows) aren't squished
-// into a tiny square and native sheet scale stays intact.
+// Keep a fixed envelope so wider shapes never move the surrounding text.
 const envelope = computed(() => {
-  let names = [props.name]
-  if (props.cycle.length > 0) {
-    names = props.cycle
-  }
-  let maxW = 0
-  let maxH = 0
-  for (const n of names) {
-    const a = findHandDrawnAsset(n)
-    if (!a) continue
-    if (a.w > maxW) maxW = a.w
-    if (a.h > maxH) maxH = a.h
-  }
-  if (!maxW || !maxH) return { w: 40, h: 40, boxW: 100, boxH: 100 }
-  const ratio = maxW / maxH
-  const boxH = 100
-  const boxW = Math.round(boxH * ratio)
-  return { w: maxW, h: maxH, boxW, boxH }
+  const assets = props.cycle.map(findHandDrawnAsset).filter(Boolean)
+  const w = Math.max(1, ...assets.map((a) => a.w))
+  const h = Math.max(1, ...assets.map((a) => a.h))
+  const boxW = Math.round((100 * w) / h)
+  return { boxW, style: handDrawnDims({ w, h }, props.size, props.scale) }
 })
 
-const viewBoxAttr = computed(
-  () => `0 0 ${envelope.value.boxW} ${envelope.value.boxH}`
-)
-
-const hasExplicitSize = computed(() => {
-  return props.size !== '' && props.size !== null && props.size !== undefined
-})
-
-const boxStyle = computed(() => {
-  if (hasExplicitSize.value) {
-    let hCss = props.size
-    if (typeof props.size === 'number') {
-      hCss = `${props.size}px`
-    }
-    const ratio = envelope.value.boxW / envelope.value.boxH
-    return {
-      height: hCss,
-      width: `calc(${hCss} * ${ratio.toFixed(3)})`,
-    }
-  }
-  const factor = HAND_DRAWN_SCALE * props.scale
-  return {
-    width: `${(envelope.value.w * factor).toFixed(1)}px`,
-    height: `${(envelope.value.h * factor).toFixed(1)}px`,
-  }
-})
-
-const roleAttr = computed(() => {
-  if (props.title) return 'img'
-  return 'presentation'
-})
-
-const ariaHiddenAttr = computed(() => {
-  if (props.title) return undefined
-  return 'true'
-})
-
-const interactive = computed(() => {
-  return props.trigger === 'click' && props.cycle.length > 1
-})
-
-const wrapperRole = computed(() => {
-  if (interactive.value) return 'button'
-  return undefined
-})
-
-const wrapperTabindex = computed(() => {
-  if (interactive.value) return 0
-  return undefined
-})
-
-const wrapperLabel = computed(() => {
-  if (!interactive.value) return undefined
-  if (props.title) return props.title
-  return `Morph mark: ${activeName.value}`
-})
-
-let activeAnim = null
-let unmounted = false
-
-function sampleFor(name) {
-  return extractNormalizedPathD(name, envelope.value.boxW, envelope.value.boxH)
+function sample() {
+  return extractNormalizedPathD(name.value, envelope.value.boxW)
 }
 
-async function initPath() {
-  if (!activeName.value) return
+onMounted(async () => {
   await ensureHandDrawnSprite()
-  if (unmounted) return
-  const d = sampleFor(activeName.value)
-  if (!d) {
-    ready.value = false
+  d.value = sample()
+})
+
+async function step() {
+  animation?.pause()
+  index.value = (index.value + 1) % props.cycle.length
+  emit('change', name.value)
+  const next = sample()
+  if (!next || !path.value || prefersReducedMotion()) {
+    d.value = next
     return
   }
-  currentD.value = d
-  ready.value = true
-}
-
-async function morphToName(nextName) {
-  if (!nextName) return
-  await ensureHandDrawnSprite()
-  if (unmounted) return
-  const nextD = sampleFor(nextName)
-  if (!nextD) {
-    ready.value = false
-    return
-  }
-
-  if (!ready.value || !pathRef.value || !targetRef.value) {
-    currentD.value = nextD
-    ready.value = true
-    return
-  }
-
-  if (prefersReducedMotion()) {
-    currentD.value = nextD
-    pathRef.value.setAttribute('d', nextD)
-    return
-  }
-
-  if (activeAnim) {
-    activeAnim.pause()
-    activeAnim = null
-  }
-
-  targetRef.value.setAttribute('d', nextD)
-  await nextTick()
-  if (unmounted || !pathRef.value || !targetRef.value) return
-
   const { animate, svg } = await import('animejs')
-  if (unmounted || !pathRef.value || !targetRef.value) return
-
-  activeAnim = animate(pathRef.value, {
-    d: svg.morphTo(targetRef.value, 0),
-    duration: props.duration,
-    ease: props.ease,
+  if (!path.value || next !== sample()) return
+  target.value.setAttribute('d', next)
+  animation = animate(path.value, {
+    d: svg.morphTo(target.value, 0),
+    duration: 520,
+    ease: 'outBack(1.1)',
     onComplete: () => {
-      currentD.value = nextD
-      activeAnim = null
+      d.value = next
+      animation = null
     },
   })
 }
 
-function handleClick() {
-  if (props.trigger !== 'click' || props.cycle.length < 2) return
-  cycleIndex.value = (cycleIndex.value + 1) % props.cycle.length
-  emit('change', activeName.value)
-}
-
-function step() {
-  if (props.cycle.length < 2) return
-  cycleIndex.value = (cycleIndex.value + 1) % props.cycle.length
-  emit('change', activeName.value)
-}
-
-watch(activeName, (nextName, prevName) => {
-  if (!nextName || nextName === prevName) return
-  morphToName(nextName)
-})
-
-onMounted(() => {
-  initPath()
-})
-
-onBeforeUnmount(() => {
-  unmounted = true
-  if (activeAnim) {
-    activeAnim.pause()
-    activeAnim = null
-  }
-})
-
+onBeforeUnmount(() => animation?.pause())
 defineExpose({ step })
 </script>
 
 <template>
-  <span
-    class="hd-morph"
-    :class="{ 'hd-morph--clickable': interactive }"
-    :role="wrapperRole"
-    :tabindex="wrapperTabindex"
-    :aria-label="wrapperLabel"
-    @click="handleClick"
-    @keydown.enter.prevent="handleClick"
-    @keydown.space.prevent="handleClick"
+  <button
+    type="button"
+    class="hd-morph inline-flex items-center justify-center"
+    :aria-label="`Morph mark: ${name}`"
+    @click="step"
   >
     <svg
-      v-if="ready"
-      class="hd-morph__svg"
-      :viewBox="viewBoxAttr"
-      :style="boxStyle"
-      :role="roleAttr"
-      :aria-label="title || undefined"
-      :aria-hidden="ariaHiddenAttr"
+      v-if="d"
+      class="block overflow-visible"
+      :viewBox="`0 0 ${envelope.boxW} 100`"
+      :style="envelope.style"
+      aria-hidden="true"
     >
-      <path ref="pathRef" :d="currentD" fill="currentColor" />
-      <path ref="targetRef" d="" fill="none" class="hidden" />
+      <path ref="path" :d="d" fill="currentColor" />
+      <path ref="target" fill="none" class="hidden" />
     </svg>
-    <HandDrawn
-      v-else-if="activeName"
-      :name="activeName"
-      :size="size"
-      :scale="scale"
-      :title="title"
-    />
-  </span>
+    <HandDrawn v-else :name="name" :size="size" :scale="scale" />
+  </button>
 </template>
-
-<style scoped>
-.hd-morph {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  vertical-align: -0.18em;
-}
-.hd-morph--clickable {
-  cursor: pointer;
-}
-.hd-morph__svg {
-  display: block;
-  overflow: visible;
-}
-</style>

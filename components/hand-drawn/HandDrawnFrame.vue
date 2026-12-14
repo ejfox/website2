@@ -1,65 +1,28 @@
-<!--
-  @file HandDrawnFrame.vue
-  @description Wraps a callout, quote, or card in one of the traced notebook
-    boxes (defaults to box-xl, the cleanest thin-walled rectangle). Generous
-    padding keeps content well clear of the hand-drawn perimeter strokes.
-  @props name ('box-xl'), inkClass ('hd-ink'), erode (0.8), padding ('px-10 py-8'),
-    draw (false), drawDuration (800), drawDelay (0)
-  @slot framed content
--->
+<!-- One traced box around a callout. Leave room for its uneven edges. -->
 <script setup>
 import { ref } from 'vue'
 
 defineProps({
-  name: { type: String, default: 'box-xl' },
-  inkClass: { type: String, default: 'hd-ink' },
-  erode: { type: Number, default: 0.8 },
-  padding: { type: String, default: 'px-10 py-8' },
-  draw: { type: [Boolean, String], default: false },
-  drawDuration: { type: Number, default: 800 },
+  draw: Boolean,
   drawDelay: { type: Number, default: 0 },
 })
 
-const boxRef = ref(null)
-
-function replay() {
-  boxRef.value?.replay()
-}
-
-defineExpose({ replay })
+const box = ref(null)
+defineExpose({ replay: () => box.value?.replay() })
 </script>
 
 <template>
-  <div class="hd-frame" :class="padding">
+  <div class="hd-frame relative px-4 sm:px-10 py-8">
     <HandDrawn
-      ref="boxRef"
-      :name="name"
-      :erode="erode"
+      ref="box"
+      name="box-xl"
+      :erode="0.8"
       :draw="draw"
-      :draw-duration="drawDuration"
+      :draw-duration="800"
       :draw-delay="drawDelay"
       stretch
-      class="hd-frame__box"
-      :class="inkClass"
+      class="hd-ink absolute inset-0 pointer-events-none"
     />
-    <div class="hd-frame__body">
-      <slot />
-    </div>
+    <div class="relative"><slot /></div>
   </div>
 </template>
-
-<style scoped>
-.hd-frame {
-  position: relative;
-}
-.hd-frame__box {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-}
-.hd-frame__body {
-  position: relative;
-  z-index: 1;
-}
-</style>

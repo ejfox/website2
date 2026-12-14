@@ -5,7 +5,6 @@
     utils/handDrawn.ts; the sprite (public/hand-drawn/sprite.svg, one
     <g id="hd-<name>"> per mark) is injected once on the client by ensureHandDrawnSprite(). Unknown names
     render a red ⟨name?⟩ placeholder. Specimen page: pages/hand-drawn.vue.
-  @props name, size?, stretch?, title?, erode? (documented inline below)
 -->
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId } from 'vue'
@@ -15,13 +14,11 @@ import {
   ensureHandDrawnSprite,
   findHandDrawnAsset,
   handDrawnViewBox,
-  nativeHandDrawnDims,
+  handDrawnDims,
   prefersReducedMotion,
   resolveDrawGesture,
 } from '~/utils/handDrawn'
 
-// One scanned-from-the-notebook sprite, sliced into named regions by viewBox.
-// Renders inline so it inherits `currentColor` — drop it in text and it takes the text color.
 const props = defineProps({
   // asset name from the manifest, e.g. "circled-3", "arrow-right-long", "badge-10k"
   name: { type: String, required: true },
@@ -46,47 +43,15 @@ const props = defineProps({
 })
 
 const asset = computed(() => findHandDrawnAsset(props.name))
-const viewBox = computed(() => {
-  if (asset.value) return handDrawnViewBox(asset.value)
-  return '0 0 1 1'
-})
-// filter region = the cropped asset window, so feMorphology only rasterises the
-// crop (not the neighbouring paths the mark's group also holds)
-const region = computed(() => {
-  const [x, y, w, h] = viewBox.value.split(' ').map(Number)
-  return { x, y, w, h }
-})
 // Unique SSR-safe ids per instance: duplicate <filter id>s across multiple
 // <svg> elements caused Safari/WebKit to blank out later marks (e.g. 144).
 const uid = useId().replace(/[^a-z0-9-]/gi, '')
 const erodeId = `hde-${uid}`
 const maskId = `hdm-${uid}`
 
-const ratio = computed(() => {
-  if (asset.value) return asset.value.w / asset.value.h
-  return 1
-})
-const hasExplicitSize = computed(() => {
-  return props.size !== '' && props.size !== null && props.size !== undefined
-})
-const heightCss = computed(() => {
-  if (typeof props.size === 'number') return `${props.size}px`
-  return props.size
-})
 const dims = computed(() => {
-  if (props.stretch) {
-    return { width: '100%', height: '100%' }
-  }
-  if (hasExplicitSize.value) {
-    return {
-      height: heightCss.value,
-      width: `calc(${heightCss.value} * ${ratio.value})`,
-    }
-  }
-  if (asset.value) {
-    return nativeHandDrawnDims(asset.value, props.scale)
-  }
-  return { width: '1.1em', height: '1.1em' }
+  if (props.stretch) return { width: '100%', height: '100%' }
+  return handDrawnDims(asset.value, props.size, props.scale)
 })
 
 const svgRef = ref(null)
@@ -99,12 +64,12 @@ const drawMask = computed(() => {
   return buildDrawMaskPath(asset.value, gesture)
 })
 
-const useMaskAttr = computed(() => {
+const mask = computed(() => {
   if (maskActive.value && drawMask.value) return `url(#${maskId})`
   return undefined
 })
 
-const useFilterAttr = computed(() => {
+const filter = computed(() => {
   if (props.erode > 0) return `url(#${erodeId})`
   return undefined
 })
@@ -126,23 +91,20 @@ const aspectAttr = computed(() => {
 
 let observer = null
 let activeAnim = null
-let unmounted = false
 
 async function runDraw(delayMs = props.drawDelay) {
   if (!asset.value || !drawMask.value || prefersReducedMotion()) {
     maskActive.value = false
     return
   }
-  if (activeAnim) {
-    activeAnim.pause()
-    activeAnim = null
-  }
+  activeAnim?.pause()
   maskActive.value = true
-  await Promise.all([ensureHandDrawnSprite(), nextTick()])
-  if (unmounted || !maskPathRef.value) return
-
-  const { animate, svg } = await import('animejs')
-  if (unmounted || !maskPathRef.value) return
+  const [{ animate, svg }] = await Promise.all([
+    import('animejs'),
+    ensureHandDrawnSprite(),
+    nextTick(),
+  ])
+  if (!maskPathRef.value) return
 
   const [drawable] = svg.createDrawable(maskPathRef.value)
   if (!drawable) {
@@ -174,12 +136,8 @@ onMounted(() => {
   maskActive.value = true
   observer = new IntersectionObserver(
     (entries) => {
-      const visible = entries.some((e) => e.isIntersecting)
-      if (!visible) return
-      if (observer) {
-        observer.disconnect()
-        observer = null
-      }
+      if (!entries.some((e) => e.isIntersecting)) return
+      observer.disconnect()
       runDraw()
     },
     { threshold: 0.15 }
@@ -188,15 +146,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  unmounted = true
-  if (observer) {
-    observer.disconnect()
-    observer = null
-  }
-  if (activeAnim) {
-    activeAnim.pause()
-    activeAnim = null
-  }
+  observer?.disconnect()
+  activeAnim?.pause()
 })
 
 // On SSR, emit a single deduplicated inline fetch script at bodyOpen so the
@@ -229,7 +180,7 @@ defineExpose({ replay })
     v-if="asset"
     ref="svgRef"
     class="hand-drawn"
-    :viewBox="viewBox"
+    :viewBox="handDrawnViewBox(asset)"
     :style="dims"
     :role="roleAttr"
     :aria-label="title || undefined"
@@ -240,21 +191,21 @@ defineExpose({ replay })
       v-if="erode > 0"
       :id="erodeId"
       filterUnits="userSpaceOnUse"
-      :x="region.x"
-      :y="region.y"
-      :width="region.w"
-      :height="region.h"
+      :x="asset.x"
+      :y="asset.y"
+      :width="asset.w"
+      :height="asset.h"
     >
       <feMorphology operator="erode" :radius="erode" />
     </filter>
     <mask
-      v-if="maskActive && drawMask"
+      v-if="mask"
       :id="maskId"
       maskUnits="userSpaceOnUse"
-      :x="region.x - 12"
-      :y="region.y - 12"
-      :width="region.w + 24"
-      :height="region.h + 24"
+      :x="asset.x - 12"
+      :y="asset.y - 12"
+      :width="asset.w + 24"
+      :height="asset.h + 24"
     >
       <path
         ref="maskPathRef"
@@ -268,7 +219,7 @@ defineExpose({ replay })
         stroke-dasharray="0 1001"
       />
     </mask>
-    <use :href="`#hd-${name}`" :filter="useFilterAttr" :mask="useMaskAttr" />
+    <use :href="`#hd-${name}`" :filter="filter" :mask="mask" />
   </svg>
   <span
     v-else
@@ -294,8 +245,7 @@ defineExpose({ replay })
   clip-path: inset(0);
 }
 .hand-drawn-missing {
-  @apply font-mono;
-  font-size: 0.8em;
+  @apply font-mono text-2xs;
   color: #f43f5e;
 }
 </style>

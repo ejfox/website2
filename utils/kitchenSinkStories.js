@@ -660,7 +660,7 @@ export const stories = {
   HandDrawnFrame: [
     {
       name: 'default',
-      props: { name: 'box-xl' },
+      props: {},
       slot: 'Simple beats complex. Working beats perfect.',
     },
   ],
@@ -681,14 +681,11 @@ export const stories = {
       name: 'stars',
       props: {
         cycle: ['star-4pt', 'star-5pt', 'star-6pt'],
-        trigger: 'click',
         size: '3rem',
       },
     },
   ],
-  HandDrawnUnitChart: [
-    { name: 'default', props: { value: 65, total: 100, columns: 10 } },
-  ],
+  HandDrawnUnitChart: [{ name: 'default', props: { value: 65 } }],
 
   // ── github ───────────────────────────────────────────────────────────────────
   CodeNetwork: (() => {

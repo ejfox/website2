@@ -19,15 +19,10 @@
  */
 import { visit } from 'unist-util-visit'
 
-const escapeAttr = (str) =>
-  String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-
 const escapeHtml = (str) =>
   String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+const escapeAttr = (str) => escapeHtml(str).replace(/"/g, '&quot;')
 
 const isValidName = (str) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(str)
 const isValidSize = (str) => /^[0-9.]+(?:px|rem|em|%)?$/.test(str)

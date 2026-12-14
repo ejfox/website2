@@ -13,75 +13,49 @@
  *   marker text for circled numbers.
  */
 export default defineNuxtPlugin((nuxtApp) => {
-  if (import.meta.server) return
-
   const initializeSidenotes = () => {
     const footnoteRefs = document.querySelectorAll('a[data-footnote-ref]')
-    const footnoteSection = document.querySelector('section[data-footnotes]')
+    const footnoteSection = document.querySelector<HTMLElement>(
+      'section[data-footnotes]'
+    )
 
     if (!footnoteRefs.length || !footnoteSection) return
 
-    // Process each footnote only once
-    footnoteRefs.forEach((ref, index) => {
+    footnoteRefs.forEach((ref) => {
+      const sup = ref.closest('sup')
+      if (!sup || sup.nextElementSibling?.classList.contains('sidenote')) return
+      // Repeated references reuse their printed number.
+      const number = ref.textContent?.trim()
+      if (!number) return
       const footnoteId = ref.getAttribute('href')?.slice(1)
       if (!footnoteId) return
 
       const footnoteContent = document.getElementById(footnoteId)
       if (!footnoteContent) return
 
-      // Get clean text content - try multiple extraction methods
-      let cleanText: string
-
-      // Method 1: Try getting text from the paragraph inside
-      const footnoteParagraph = footnoteContent.querySelector('p')
-      if (footnoteParagraph) {
-        cleanText = footnoteParagraph.textContent || ''
-      } else {
-        // Method 2: Get all text content
-        cleanText = footnoteContent.textContent || ''
-      }
-
-      // Clean up the text
-      cleanText = cleanText.replace(/↩/g, '').replace(/\s+/g, ' ').trim()
-
+      const source = footnoteContent.querySelector('p') || footnoteContent
+      const cleanText = source.textContent
+        ?.replace(/\u21A9/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
       if (!cleanText) return
 
-      // Create sidenote - SIMPLE (num span lets hand-drawn.client.ts swap in circled-N)
       const sidenote = document.createElement('span')
       sidenote.className = 'sidenote'
       const numSpan = document.createElement('span')
       numSpan.className = 'sidenote-num'
-      numSpan.setAttribute('data-sidenote-num', String(index + 1))
-      numSpan.textContent = `${index + 1}. `
-      sidenote.appendChild(numSpan)
-      sidenote.appendChild(document.createTextNode(cleanText))
-
-      // Insert sidenote after the sup element (once per footnote)
-      const sup = ref.closest('sup')
-      if (sup?.nextElementSibling?.classList.contains('sidenote')) return
-      if (sup && sup.parentNode) {
-        sup.parentNode.insertBefore(sidenote, sup.nextSibling)
-      }
+      numSpan.textContent = `${number}. `
+      sidenote.append(numSpan, cleanText)
+      sup.after(sidenote)
     })
 
     // Hide original footnote section only on desktop
     // (where sidenotes are shown)
-    if (footnoteSection && window.innerWidth >= 1280) {
-      ;(footnoteSection as HTMLElement).style.display = 'none'
+    if (window.innerWidth >= 1280) {
+      footnoteSection.style.display = 'none'
     }
   }
 
-  // Initialize on mount - run immediately, CSS is pre-loaded
-  onNuxtReady(() => {
-    nextTick(() => {
-      initializeSidenotes()
-    })
-  })
-
-  // Re-init after each client navigation has rendered
-  nuxtApp.hook('page:finish', () => {
-    nextTick(() => {
-      initializeSidenotes()
-    })
-  })
+  onNuxtReady(() => nextTick(initializeSidenotes))
+  nuxtApp.hook('page:finish', () => nextTick(initializeSidenotes))
 })
