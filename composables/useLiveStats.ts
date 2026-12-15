@@ -22,7 +22,6 @@ export const SECTION_SOURCES: Record<string, string[]> = {
   writing: ['blog'],
   productivity: ['rescueTime'],
   languages: ['duolingo'],
-  music: ['lastfm'],
   films: ['letterboxd'],
   books: ['goodreads'],
   website: ['website'],

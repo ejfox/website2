@@ -25,8 +25,6 @@ declare global {
       MONKEYTYPE_TOKEN?: string
       CHESS_USERNAME?: string
       RESCUETIME_TOKEN?: string
-      LASTFM_API_KEY?: string
-      LASTFM_SHARED_SECRET?: string
       UMAMI_USERNAME?: string
       UMAMI_PASSWORD?: string
       REDIS_HOST?: string

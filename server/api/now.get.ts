@@ -11,7 +11,7 @@
  *  1. One line per thing. `text` is a single line; the page wraps it, never
  *     truncates it.
  *  2. One thing per route. `label` is the route it links to (/blog, /rides…),
- *     or the service name for off-site sources (last.fm, mastodon…). The one
+ *     or the service name for off-site sources (mastodon, x…). The one
  *     exception: every open book on /reading gets its own line.
  *  3. Sorted by freshness. `at` is when the thing happened; undated live
  *     numbers (consulting slots, practice stats) sink to the bottom.
@@ -270,21 +270,6 @@ export default defineCachedEventHandler(
     }
 
     // ── Off-site ──
-    const recent = stats?.lastfm?.recentTracks
-    const track = (Array.isArray(recent) ? recent : recent?.tracks)?.[0]
-    if (track) {
-      const artist =
-        track.artist?.name || track.artist?.['#text'] || track.artist
-      add({
-        label: 'last.fm',
-        href: track.url,
-        text: `${track.name}, ${artist}`,
-        at:
-          track['@attr']?.nowplaying === 'true'
-            ? new Date().toISOString()
-            : iso(Number(track.date?.uts) * 1000),
-      })
-    }
     for (const [label, feed] of [
       ['mastodon', mastodon],
       ['x', x],

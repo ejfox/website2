@@ -45,7 +45,11 @@ usePageSeo({
   tags: ['Dispatch', 'Data journalism'],
 })
 
+// Nothing public yet: keep the empty page out of search results.
 useHead({
+  meta: computed(() =>
+    pieces.value?.length ? [] : [{ name: 'robots', content: 'noindex' }]
+  ),
   link: [
     {
       rel: 'alternate',

@@ -1167,47 +1167,6 @@ export const stories = {
       },
     },
   ],
-  LastFmStats: [
-    {
-      name: 'default',
-      props: {
-        stats: {
-          totalScrobbles: 147827,
-          recentTracks: {
-            tracks: [
-              {
-                name: 'The World is Still',
-                artist: { name: 'Bill Callahan' },
-                playcount: 1,
-                date: { uts: 1782069184 },
-              },
-              {
-                name: 'Lake Winnebago',
-                artist: { name: 'Bill Callahan' },
-                playcount: 1,
-                date: { uts: 1782068397 },
-              },
-            ],
-          },
-          topArtists: [
-            { name: 'Smino', playcount: 38 },
-            { name: 'Bill Callahan', playcount: 9 },
-            { name: 'okvsho', playcount: 8 },
-            { name: 'Hiatus Kaiyote', playcount: 7 },
-            { name: 'Noname', playcount: 7 },
-          ],
-          topTracks: [
-            { name: 'Bis', artist: { name: 'Arthur Verocai' }, playcount: 2 },
-            { name: 'Sofa', artist: { name: 'Collard' }, playcount: 2 },
-          ],
-          topGenres: [
-            { name: 'neo-soul', count: 38 },
-            { name: 'indie-folk', count: 9 },
-          ],
-        },
-      },
-    },
-  ],
   LeetCodeStats: [
     {
       name: 'default',

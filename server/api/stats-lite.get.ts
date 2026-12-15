@@ -3,7 +3,7 @@
  * @description GET /api/stats-lite. Tiny flat stats object (~345 bytes) for iOS
  *   Shortcuts, widgets and slow cellular links: top-level numbers/strings only,
  *   e.g. { lastUpdated, cached, githubContributionsAllTime, chessRatingRapid,
- *   blogPostsCalMonth, musicTopArtistAllTime, ... }. Calls 9 source handlers
+ *   blogPostsCalMonth, ... }. Calls 8 source handlers
  *   directly (imports below, not HTTP), passing this request's event through.
  *   In-process node-cache 5 min (`cached: true` on a hit). Never throws: a
  *   failed source just leaves its fields out.
@@ -19,7 +19,6 @@ import NodeCache from 'node-cache'
 import githubHandler from './github.get'
 import chessHandler from './chess.get'
 import blogStatsHandler from './blog-stats.get'
-import lastfmHandler from './lastfm.get'
 import rescuetimeHandler from './rescuetime.get'
 import gearStatsHandler from './gear-stats.get'
 import websiteStatsHandler from './website-stats.get'
@@ -55,10 +54,6 @@ interface StatsLiteResponse {
   blogPostsAllTime?: number
   blogWordsCalMonth?: number
 
-  // Music listening - all time totals
-  musicScrobblesAllTime?: number
-  musicTopArtistAllTime?: string
-
   // Time tracking - last 7 days
   rescueTimeLast7dHours?: number
   rescueTimeLast7dProductivePct?: number
@@ -92,11 +87,6 @@ function safeNumber(value: unknown): number | undefined {
   return undefined
 }
 
-function safeString(value: unknown): string | undefined {
-  if (typeof value === 'string' && value.length > 0) return value
-  return undefined
-}
-
 // ── Handler ──────────────────────────────────────────────
 export default defineEventHandler(async (event): Promise<StatsLiteResponse> => {
   // Check cache first
@@ -118,7 +108,6 @@ export default defineEventHandler(async (event): Promise<StatsLiteResponse> => {
     githubResult,
     chessResult,
     blogStatsResult,
-    lastfmResult,
     rescueTimeResult,
     gearStatsResult,
     websiteStatsResult,
@@ -128,7 +117,6 @@ export default defineEventHandler(async (event): Promise<StatsLiteResponse> => {
     githubHandler(event).catch(() => null),
     chessHandler(event).catch(() => null),
     blogStatsHandler(event).catch(() => null),
-    lastfmHandler(event).catch(() => null),
     rescuetimeHandler(event).catch(() => null),
     gearStatsHandler(event).catch(() => null),
     websiteStatsHandler(event).catch(() => null),
@@ -144,7 +132,6 @@ export default defineEventHandler(async (event): Promise<StatsLiteResponse> => {
   const chess = chessResult.status === 'fulfilled' ? chessResult.value : null
   const blogStats =
     blogStatsResult.status === 'fulfilled' ? blogStatsResult.value : null
-  const lastfm = lastfmResult.status === 'fulfilled' ? lastfmResult.value : null
   const rescueTime =
     rescueTimeResult.status === 'fulfilled' ? rescueTimeResult.value : null
   const gearStats =
@@ -189,17 +176,6 @@ export default defineEventHandler(async (event): Promise<StatsLiteResponse> => {
     response.blogWordsCalMonth = safeNumber(blogStats.words?.thisMonth)
   }
 
-  // Last.fm - all time totals and top artist
-  if (lastfm) {
-    response.musicScrobblesAllTime = safeNumber(lastfm.userInfo?.playcount)
-    // Get top artist name from topArtists array
-    if (lastfm.topArtists?.artists?.[0]?.name) {
-      response.musicTopArtistAllTime = safeString(
-        lastfm.topArtists.artists[0].name
-      )
-    }
-  }
-
   // RescueTime - last 7 days summary
   if (rescueTime?.week?.summary) {
     const weekHours = rescueTime.week.summary.total?.hoursDecimal
@@ -232,7 +208,8 @@ export default defineEventHandler(async (event): Promise<StatsLiteResponse> => {
   }
 
   // Discogs - current totals with USD
-  if (discogs?.stats) {
+  // An empty collection (or a failed fetch) says nothing; leave the keys out.
+  if (discogs?.stats?.totalItems) {
     response.discogsRecordsTotal = safeNumber(discogs.stats.totalItems)
     response.discogsValueTotalUsd = safeNumber(discogs.stats.totalValue)
   }

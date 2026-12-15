@@ -78,7 +78,6 @@ const STATIC_SECTIONS: Array<{
     name: 'Writing',
     pages: [
       { url: '/blog', priority: '0.9', changefreq: 'daily' },
-      { url: '/dispatch', priority: '0.8', changefreq: 'daily' },
       { url: '/projects', priority: '0.8', changefreq: 'weekly' },
       { url: '/reading', priority: '0.6', changefreq: 'weekly' },
       { url: '/predictions', priority: '0.7', changefreq: 'weekly' },
@@ -250,7 +249,16 @@ export default defineEventHandler(async (event: H3Event) => {
   // draft/unlisted/scheduled), regardless of dev/prod.
   try {
     const pieces = await listDispatches({ preview: false })
-    if (pieces.length) sitemap += section('Dispatch')
+    // The /dispatch index is listed only once there's a piece to show;
+    // an empty section page isn't worth a crawler's visit.
+    if (pieces.length) {
+      sitemap += section('Dispatch')
+      sitemap += renderSitemapUrl({
+        loc: sitemapLoc(baseUrl, '/dispatch'),
+        changefreq: 'daily',
+        priority: '0.8',
+      })
+    }
     for (const piece of pieces) {
       sitemap += renderSitemapUrl({
         loc: sitemapLoc(baseUrl, `/dispatch/${piece.slug}`),

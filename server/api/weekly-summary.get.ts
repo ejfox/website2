@@ -1,11 +1,11 @@
 /**
  * @file weekly-summary.get.ts
  * @description GET /api/weekly-summary?week=2026-W05 (also 2026-05 or 05). One
- *   ISO week across GitHub, RescueTime, Last.fm, Letterboxd, Goodreads, Apple
- *   Health, Chess.com, blog stats and Duolingo, for the Sunday Interview skill:
- *   { week, days[7], github, rescuetime, music, films, books, health, chess,
- *   blog, duolingo, lastUpdated }. Several fields are placeholders (see the
- *   "Would need" comments). Fetches 9 sibling routes over HTTP; each failure
+ *   ISO week across GitHub, RescueTime, Letterboxd, Goodreads, Apple Health,
+ *   Chess.com, blog stats and Duolingo, for the Sunday Interview skill:
+ *   { week, days[7], github, rescuetime, films, books, health, chess, blog,
+ *   duolingo, lastUpdated }. Several fields are placeholders (see the
+ *   "Would need" comments). Fetches 8 sibling routes over HTTP; each failure
  *   just nulls that section. No cache. Allowlisted as external.
  *   Defaults to the current week when `week` is omitted.
  */
@@ -74,18 +74,6 @@ interface WeeklySummary {
     topCategories: Array<{
       name: string
       hours: number
-    }>
-  }
-  music: {
-    totalScrobbles: number
-    topArtists: Array<{
-      name: string
-      plays: number
-    }>
-    topTracks: Array<{
-      name: string
-      artist: string
-      plays: number
     }>
   }
   films: Array<{
@@ -243,7 +231,6 @@ export default defineEventHandler(async (event): Promise<WeeklySummary> => {
   const results = await Promise.allSettled([
     $fetch(`${baseUrl}/api/github`).catch(() => null),
     $fetch(`${baseUrl}/api/rescuetime`).catch(() => null),
-    $fetch(`${baseUrl}/api/lastfm`).catch(() => null),
     $fetch(`${baseUrl}/api/letterboxd`).catch(() => null),
     $fetch(`${baseUrl}/api/goodreads`).catch(() => null),
     $fetch(`${baseUrl}/api/apple-health`).catch(() => null),
@@ -260,26 +247,23 @@ export default defineEventHandler(async (event): Promise<WeeklySummary> => {
   const rescuetime = (
     results[1].status === 'fulfilled' ? results[1].value : null
   ) as any
-  const lastfm = (
+  const letterboxd = (
     results[2].status === 'fulfilled' ? results[2].value : null
   ) as any
-  const letterboxd = (
+  const goodreads = (
     results[3].status === 'fulfilled' ? results[3].value : null
   ) as any
-  const goodreads = (
+  const health = (
     results[4].status === 'fulfilled' ? results[4].value : null
   ) as any
-  const health = (
+  const chess = (
     results[5].status === 'fulfilled' ? results[5].value : null
   ) as any
-  const chess = (
+  const blogStats = (
     results[6].status === 'fulfilled' ? results[6].value : null
   ) as any
-  const blogStats = (
-    results[7].status === 'fulfilled' ? results[7].value : null
-  ) as any
   const duolingo = (
-    results[8].status === 'fulfilled' ? results[8].value : null
+    results[7].status === 'fulfilled' ? results[7].value : null
   ) as any
 
   // Process GitHub data - filter commits to this week
@@ -344,28 +328,6 @@ export default defineEventHandler(async (event): Promise<WeeklySummary> => {
       topCategories: (week.categories || []).slice(0, 5).map((c: any) => ({
         name: c.name,
         hours: c.time?.hoursDecimal || 0,
-      })),
-    }
-  })()
-
-  // Process Last.fm data (note: their API gives monthly, not weekly)
-  const musicData = (() => {
-    if (!lastfm) {
-      return { totalScrobbles: 0, topArtists: [], topTracks: [] }
-    }
-
-    return {
-      totalScrobbles: lastfm.stats?.totalScrobbles || 0,
-      topArtists: (lastfm.topArtists?.artists || [])
-        .slice(0, 5)
-        .map((a: any) => ({
-          name: a.name,
-          plays: Number.parseInt(a.playcount) || 0,
-        })),
-      topTracks: (lastfm.topTracks?.tracks || []).slice(0, 5).map((t: any) => ({
-        name: t.name,
-        artist: t.artist?.name || '',
-        plays: Number.parseInt(t.playcount) || 0,
       })),
     }
   })()
@@ -546,7 +508,6 @@ export default defineEventHandler(async (event): Promise<WeeklySummary> => {
     days,
     github: githubData,
     rescuetime: rescuetimeData,
-    music: musicData,
     films: filmsData,
     books: booksData,
     health: healthData,

@@ -18,6 +18,9 @@ const { data: manifest, error: manifestError } = await useFetch('/api/manifest')
 // Fetch tags for counting
 const { data: tags, error: tagsError } = await useFetch('/tags.json')
 
+// Dispatch is listed only once it has a public piece
+const { data: dispatch } = await useFetch('/api/dispatch')
+
 // ── Counts ──────────────────────────────────────────────────
 // One manifest, three kinds of thing. Mirrors isSpecialSection in
 // server/utils/sitemapEntries.ts so these counts match /sitemap.xml.
@@ -87,10 +90,11 @@ const sections = computed(() => [
         description: 'Essays, guides and notes going back to 2010',
         count: withCount(totalPosts.value, 'posts'),
       },
-      {
+      dispatch.value?.length && {
         to: '/dispatch',
         title: 'Dispatch',
         description: 'Short pieces of data journalism, with receipts',
+        count: withCount(dispatch.value.length, 'pieces'),
       },
       {
         to: '/projects',
@@ -373,7 +377,7 @@ usePageSeo({
         <div class="sitemap-section-header">{{ section.name }}</div>
         <div class="stack-4">
           <SitemapLink
-            v-for="link in section.links"
+            v-for="link in section.links.filter(Boolean)"
             :key="link.to"
             :to="link.to"
             :title="link.title"

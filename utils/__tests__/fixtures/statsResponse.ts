@@ -162,46 +162,6 @@ export const statsFixture = {
       },
     ],
   },
-  lastfm: {
-    recentTracks: {
-      tracks: [
-        {
-          name: 'Skanka',
-          artist: { name: 'Hamdi', url: '' },
-          url: '',
-          date: { uts: String(unix(0.5)), '#text': '' },
-          image: [],
-        },
-        {
-          name: 'Counting',
-          artist: { name: 'Hamdi', url: '' },
-          url: '',
-          date: { uts: String(unix(1)), '#text': '' },
-          image: [],
-        },
-        {
-          name: 'Nights',
-          artist: { name: 'Frank Ocean', url: '' },
-          url: '',
-          date: { uts: String(unix(3)), '#text': '' },
-          image: [],
-        },
-        {
-          name: 'No date',
-          artist: { name: 'Nobody', url: '' },
-          url: '',
-          image: [],
-        },
-        {
-          name: 'Old',
-          artist: { name: 'Old Band', url: '' },
-          url: '',
-          date: { uts: String(unix(40)), '#text': '' },
-          image: [],
-        },
-      ],
-    },
-  },
   letterboxd: {
     films: [
       // watched "today" (UTC) — treated as a default date and skipped

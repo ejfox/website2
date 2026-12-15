@@ -316,7 +316,11 @@ jobs:
           **Δ** ${FILES_CHANGED} files | **Output:** ${OUTPUT_SIZE} | **Mem:** ${PROCESS_MEM}
           **Built on GH runner** | **total:${DEPLOY_TIME}s**"
 
-          ALERT_FORCE=1 $ALERT website info "$ALERT_MSG"
+          # The deploy is done and healthy by now. An undelivered "deployed"
+          # note (anomalywatch down) must not fail the run: that used to skip
+          # the purge, the public check, webmentions and the AT-Proto mirror.
+          ALERTED=1
+          ALERT_FORCE=1 $ALERT website info "$ALERT_MSG" || echo "deploy note not delivered (alert.sh failed); deploy itself is fine"
 
     # Cloudflare caches HTML per origin s-maxage. Every deploy replaces the
     # hashed /_nuxt chunks, so cached HTML from the old build would point at

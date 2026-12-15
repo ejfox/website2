@@ -87,7 +87,6 @@ export function useStats(options: { server?: boolean } = {}) {
   )
   const hasChessData = computed(() => !!stats.value?.chess)
   const hasRescueTimeData = computed(() => !!stats.value?.rescueTime)
-  const hasLastFmData = computed(() => !!stats.value?.lastfm)
   const hasDiscogsData = computed(() => !!stats.value?.discogs?.stats)
   const hasGoodreadsData = computed(() => !!stats.value?.goodreads?.stats)
 
@@ -104,7 +103,6 @@ export function useStats(options: { server?: boolean } = {}) {
     hasLeetCodeData,
     hasChessData,
     hasRescueTimeData,
-    hasLastFmData,
     hasDiscogsData,
     hasGoodreadsData,
   }

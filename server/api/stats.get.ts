@@ -18,7 +18,6 @@ import healthHandler from './apple-health.get' // Re-enabled: using health-webho
 import leetcodeHandler from './leetcode.get'
 import chessHandler from './chess.get'
 import rescuetimeHandler from './rescuetime.get'
-import lastfmHandler from './lastfm.get'
 import gearStatsHandler from './gear-stats.get'
 import gistStatsHandler from './gist-stats.get'
 import websiteStatsHandler from './website-stats.get'
@@ -257,7 +256,6 @@ export default defineCachedEventHandler(
         leetcodeResult,
         chessResult,
         rescueTimeResult,
-        lastfmResult,
         gearStatsResult,
         gistStatsResult,
         websiteStatsResult,
@@ -296,10 +294,6 @@ export default defineCachedEventHandler(
         }),
         rescuetimeHandler(event).catch((err) => {
           logStatsError('RescueTime API', err)
-          return null
-        }),
-        lastfmHandler(event).catch((err) => {
-          logStatsError('Last.fm API', err)
           return null
         }),
         gearStatsHandler(event).catch((err) => {
@@ -365,7 +359,6 @@ export default defineCachedEventHandler(
         : undefined
       const rescueTimeData = getValue(rescueTimeResult) as any
       const healthData = getValue(healthResult) as any
-      const lastfmData = getValue(lastfmResult) as any
       const letterboxdData = getValue(letterboxdStatsResult) as any
       const blogData = getValue(blogStatsResult) as any
       const duolingoData = getValue(duolingoResult) as any
@@ -405,16 +398,6 @@ export default defineCachedEventHandler(
               title: f.title,
               rating: f.rating,
             })) || [],
-        topArtists:
-          lastfmData?.topArtists?.artists
-            ?.slice(0, 3)
-            ?.map((a: { name: string; playcount: string }) => ({
-              name: a.name,
-              plays: Number.parseInt(a.playcount),
-            })) || [],
-        scrobblesThisWeek: lastfmData?.stats?.averagePerDay
-          ? Math.round(lastfmData.stats.averagePerDay * 7)
-          : 0,
 
         // Learning
         duolingoStreak: duolingoData?.streak || 0,
@@ -448,7 +431,6 @@ export default defineCachedEventHandler(
         leetcode: getValue(leetcodeResult),
         chess: chessData,
         rescueTime: rescueTimeData,
-        lastfm: lastfmData,
         gear: getValue(gearStatsResult),
         gists: getValue(gistStatsResult),
         website: getValue(websiteStatsResult),

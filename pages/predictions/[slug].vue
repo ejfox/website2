@@ -9,7 +9,7 @@
   slugs and crawlLinks is off, so check the build log before assuming they're
   baked.
   Gotcha: the sidebar bucket uses the "as updated" basis, while
-  recordSummary's Brier is "as signed"; both are deliberate.
+  recordSummary's Brier is "as published"; both are deliberate.
 -->
 <script setup lang="ts">
 import { format } from '~/utils/date'
@@ -118,7 +118,7 @@ const recordSummary = computed(() => {
   const parts: string[] = []
   if (typeof resolved === 'number') parts.push(`${resolved} resolved`)
   if (typeof brier === 'number')
-    parts.push(`Brier ${brier.toFixed(3)} as signed`)
+    parts.push(`Brier ${brier.toFixed(3)} as published`)
   return parts.join(' · ')
 })
 
@@ -156,7 +156,7 @@ usePageSeo({
   title: computed(() => prediction.value?.statement || 'Prediction'),
   description: computed(() => {
     const p = prediction.value
-    if (!p) return 'A hashed, git-committed prediction.'
+    if (!p) return 'A git-committed prediction.'
     return `${p.confidence}% · ${p.statement}`
   }),
   type: 'article',

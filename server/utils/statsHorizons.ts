@@ -5,8 +5,8 @@
  * automated substrate; this is the hand-made composition on top.
  *
  * Conventions (deliberate, not incidental):
- *  - `now` speaks in present-tense verbs (listening, reading, making); every other
- *    horizon speaks in domain nouns (body, music, code…). The grammar encodes time.
+ *  - `now` speaks in present-tense verbs (reading, making); every other
+ *    horizon speaks in domain nouns (body, code, film…). The grammar encodes time.
  *  - Units live in the field name (_bpm, _min, _wpm, _hours, _lbs).
  *  - null ≠ 0. null means "no signal / unknown"; 0 means "genuinely nothing".
  *  - Silence is named, not hidden: `quiet` lists domains with no signal this window.
@@ -31,11 +31,6 @@ const round = (x: unknown, p = 0): number | null => {
   const f = 10 ** p
   return Math.round(n * f) / f
 }
-// First defined value, else null.
-const first = <T>(...xs: (T | undefined | null)[]): T | null => {
-  for (const x of xs) if (x !== undefined && x !== null) return x
-  return null
-}
 
 export interface StatsHorizons {
   _: string
@@ -57,7 +52,6 @@ export function buildStatsHorizons(
   tz = 'America/New_York'
 ): StatsHorizons {
   const health = d.health ?? null
-  const lastfm = d.lastfm ?? null
   const github = d.github ?? null
   const monkey = d.monkeyType ?? null
   const film = d.letterboxd ?? null
@@ -71,11 +65,6 @@ export function buildStatsHorizons(
   const photos = d.photos ?? null
   const week = d.weeklySummary ?? {}
 
-  const track = lastfm?.recentTracks?.tracks?.[0] ?? null
-  const topArtists: string[] = (lastfm?.topArtists?.artists ?? [])
-    .slice(0, 3)
-    .map((a: any) => a?.name)
-    .filter(Boolean)
   // "loved" = highest-rated among the recent films we have.
   const lovedFilm =
     (film?.films ?? [])
@@ -101,15 +90,6 @@ export function buildStatsHorizons(
     heartbeat_bpm: round(health?.heartRate?.current),
     breathing_rate: round(sensory?.respiratoryRate),
     blood_oxygen_pct: round(sensory?.bloodOxygenPct),
-    listening: track
-      ? {
-          track: track.name ?? null,
-          artist: track.artist?.name ?? null,
-          at: track.date?.uts
-            ? new Date(Number(track.date.uts) * 1000).toISOString()
-            : null,
-        }
-      : null,
     reading: (books?.currentlyReading ?? [])
       .map((b: any) => b?.title)
       .filter(Boolean),
@@ -138,10 +118,6 @@ export function buildStatsHorizons(
       steps: round(health?.thisWeek?.steps),
       exercise_min: round(health?.thisWeek?.exerciseMinutes),
       avg_daily_steps: round(health?.averages?.dailySteps),
-    },
-    music: {
-      scrobbles: num(week.scrobblesThisWeek),
-      top_artist: first(week.topArtists?.[0]?.name, topArtists[0]),
     },
     code: {
       commits: num(week.commits),
@@ -179,7 +155,6 @@ export function buildStatsHorizons(
       finished: num(books?.stats?.booksThisYear),
       reading_now: (books?.currentlyReading ?? []).length || null,
     },
-    music: { top_artists: topArtists },
     code: {
       contributions: num(github?.stats?.totalContributions),
       repos: num(github?.stats?.totalRepos),
@@ -198,7 +173,6 @@ export function buildStatsHorizons(
       tests: num(monkey?.typingStats?.testsCompleted),
       langs: typingLangs,
     },
-    music: { scrobbles: num(lastfm?.stats?.totalScrobbles) },
     chess: {
       blitz: num(chess?.currentRating?.blitz),
       rapid: num(chess?.currentRating?.rapid),

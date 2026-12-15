@@ -31,7 +31,7 @@ The goal is technology for joy, not just profit. AI that serves communities, not
 ## Data
 
 - [Predictions](https://ejfox.com/predictions): Cryptographic predictions with SHA-256 verification, plus Kalshi prediction market positions with calibration tracking.
-- [Stats](https://ejfox.com/stats): Personal metrics aggregated from GitHub, YouTube, LastFM, Chess.com, and other platforms.
+- [Stats](https://ejfox.com/stats): Personal metrics aggregated from GitHub, YouTube, Chess.com, and other platforms.
 - [Gear](https://ejfox.com/gear): Equipment inventory with weight tracking.
 
 ## Public APIs

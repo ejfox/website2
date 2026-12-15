@@ -208,8 +208,6 @@ export default defineNuxtConfig({
     GITHUB_TOKEN: process.env.GITHUB_TOKEN || '',
     CHESS_USERNAME: process.env.CHESS_USERNAME || '',
     RESCUETIME_TOKEN: process.env.RESCUETIME_TOKEN || '',
-    LASTFM_API_KEY: process.env.LASTFM_API_KEY || '',
-    LASTFM_SHARED_SECRET: process.env.LASTFM_SHARED_SECRET || '',
     WEBMENTION_IO_TOKEN: process.env.WEBMENTION_IO_TOKEN || '',
     MONKEYTYPE_TOKEN: process.env.MONKEYTYPE_TOKEN || '',
     OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY || '',

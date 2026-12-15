@@ -42,7 +42,7 @@ Personal website and digital publishing system built with Nuxt 4. Primary purpos
 
 3. **Stats Aggregation**
    - **Full Stats** (`server/api/stats.get.ts`) - Comprehensive stats with arrays and nested objects (~2.4KB)
-     - Multi-source API integration: GitHub, YouTube, LastFM, Chess.com, etc.
+     - Multi-source API integration: GitHub, YouTube, Chess.com, etc. (Last.fm removed 2026-12-14: its API went Pro-only)
      - Real-time personal metrics dashboard
      - Includes historical data, recent items, and detailed breakdowns
    - **Lite Stats** (`server/api/stats-lite.get.ts`) - Optimized for iOS Shortcuts (~345 bytes, 86% smaller)

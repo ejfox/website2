@@ -61,8 +61,6 @@ export interface WeeklySummary {
   // Media consumed
   moviesWatched: number
   recentMovies: Array<{ title: string; rating: number | null }>
-  topArtists: Array<{ name: string; plays: number }>
-  scrobblesThisWeek: number
 
   // Learning
   duolingoStreak: number
@@ -80,92 +78,6 @@ export interface WeeklySummary {
 
 export interface StatsResponse {
   weeklySummary?: WeeklySummary
-  // ── Music (Last.fm) ───────────────────────────────────────
-  lastfm?: {
-    recentTracks: {
-      tracks: Array<{
-        name: string
-        artist: {
-          name: string
-          url: string
-        }
-        url: string
-        date?: {
-          uts: string
-          '#text': string
-        }
-        image: Array<{
-          size: string
-          '#text': string
-        }>
-      }>
-      total: number
-    }
-    topArtists: {
-      artists: Array<{
-        name: string
-        playcount: string
-        url: string
-        image: Array<{
-          size: string
-          '#text': string
-        }>
-      }>
-      total: number
-    }
-    topAlbums: {
-      albums: Array<{
-        name: string
-        playcount: string
-        artist: {
-          name: string
-          url: string
-        }
-        url: string
-        image: Array<{
-          size: string
-          '#text': string
-        }>
-      }>
-      total: number
-    }
-    topTracks: {
-      tracks: Array<{
-        name: string
-        artist: {
-          name: string
-          url: string
-        }
-        url: string
-        playcount?: string
-        image: Array<{
-          size: string
-          '#text': string
-        }>
-      }>
-      total: number
-    }
-    userInfo: {
-      playcount: number
-      registered: {
-        unixtime: string
-        formatted: string
-      }
-      url: string
-      image: string
-    }
-    stats: {
-      totalScrobbles: number
-      uniqueArtists: number
-      uniqueTracks: number
-      averagePerDay: number
-      topGenres: Array<{
-        name: string
-        count: number
-      }>
-    }
-    lastUpdated: string
-  }
   // ── Productivity (RescueTime) ─────────────────────────────
   rescueTime?: {
     week: {
