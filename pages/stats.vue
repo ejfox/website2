@@ -18,6 +18,7 @@ import TopStats from '~/components/stats/TopStats.vue'
 import StatsSectionSkeleton from '~/components/stats/StatsSectionSkeleton.vue'
 import { isListedBlogPost } from '~/utils/visibility.mjs'
 import { buildStatsSummary } from '~/utils/statsSummary'
+import { magnitudeBadgeAsset } from '~/utils/handDrawn'
 
 // ── Lazy-hydrated sections ──────────────────────────────────
 
@@ -950,11 +951,19 @@ definePageMeta({
                 <h2 class="text-sm font-mono uppercase tracking-wider">
                   Every commit I have ever made (publicly)
                 </h2>
-                <p class="text-xs text-zinc-500 dark:text-zinc-500 mt-2">
-                  <HandDrawnMark>
+                <p
+                  class="text-xs text-zinc-500 dark:text-zinc-500 mt-2 inline-flex items-center gap-2"
+                >
+                  <HandDrawnMark draw>
                     {{ allCommits.length.toLocaleString() }}
                   </HandDrawnMark>
-                  commits
+                  <span>commits</span>
+                  <HandDrawn
+                    v-if="magnitudeBadgeAsset(allCommits.length)"
+                    :name="magnitudeBadgeAsset(allCommits.length)!"
+                    :scale="0.55"
+                    class="text-zinc-500 dark:text-zinc-400"
+                  />
                 </p>
               </div>
               <GithubCommitMatrix

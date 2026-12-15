@@ -657,6 +657,13 @@ export const stories = {
       },
     },
   ],
+  HandDrawnFrame: [
+    {
+      name: 'default',
+      props: {},
+      slot: 'Simple beats complex. Working beats perfect.',
+    },
+  ],
   HandDrawnMark: [
     {
       name: 'around',
@@ -669,9 +676,16 @@ export const stories = {
       slot: 'underlined',
     },
   ],
-  HandDrawnUnitChart: [
-    { name: 'default', props: { value: 65, total: 100, columns: 10 } },
+  HandDrawnMorph: [
+    {
+      name: 'stars',
+      props: {
+        cycle: ['star-4pt', 'star-5pt', 'star-6pt'],
+        size: '3rem',
+      },
+    },
   ],
+  HandDrawnUnitChart: [{ name: 'default', props: { value: 65 } }],
 
   // ── github ───────────────────────────────────────────────────────────────────
   CodeNetwork: (() => {

@@ -38,10 +38,12 @@ onMounted(async () => {
 
 <template>
   <NuxtLayout>
-    <div class="space-y-8" data-not-found>
-      <div class="space-y-2">
-        <h1 class="text-xl font-mono tracking-wide">404</h1>
-        <p class="text-sm text-zinc-600 dark:text-zinc-400">
+    <div class="container-main pt-10 space-y-8" data-page-main data-not-found>
+      <div class="space-y-3">
+        <h1 class="text-2xl font-mono tracking-wide pl-2">
+          <HandDrawnMark draw>404</HandDrawnMark>
+        </h1>
+        <p class="text-sm text-zinc-600 dark:text-zinc-400 break-words">
           "{{ cleanPath }}" not found
         </p>
       </div>
@@ -58,7 +60,7 @@ onMounted(async () => {
             v-for="s in suggestions"
             :key="s.path"
             :href="s.path"
-            class="block text-sm hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+            class="block text-sm hover:text-blue-600 dark:hover:text-blue-400"
           >
             {{ s.title }}
           </a>
@@ -66,16 +68,16 @@ onMounted(async () => {
       </div>
 
       <!-- Navigation -->
-      <div class="pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-1">
+      <div class="pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
         <a
           href="/"
-          class="block text-sm hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+          class="block text-sm hover:text-blue-600 dark:hover:text-blue-400"
         >
           ← home
         </a>
         <a
           href="/blog"
-          class="block text-sm hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+          class="block text-sm hover:text-blue-600 dark:hover:text-blue-400"
         >
           ← all posts
         </a>

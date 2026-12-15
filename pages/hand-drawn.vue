@@ -99,6 +99,10 @@ const blurbFlowDiagram =
 const blurbCalloutFrames = 'A traced box around a pull-quote feels handmade.'
 const blurbUnitCharts =
   'Your real notebook stipple dots, duped and rotated into a 10×10 grid. Fill as many as the number says — isotype, by hand.'
+const blurbDrawIn =
+  'Masked pen-stroke reveals driven by anime.js svg.createDrawable() — loops circle around words, boxes trace their perimeter, scribbles sweep left to right.'
+const blurbMorph =
+  'Any single-contour traced mark can tween smoothly into another with anime.js svg.morphTo(). Click a mark (or morph all) to watch the ink shift.'
 const blurbDatavizAnnotations =
   'Point, circle, label — anchored to coordinates over any chart (SVG or canvas). The vocabulary of a marked-up printout.'
 const blurbAutomatic =
@@ -107,7 +111,6 @@ const blurbHdDirective =
   'Drop a specific mark exactly where you want it, right in the markdown. Mirrors your :prediction / ::gear directives.'
 
 // ── "In the wild" scenes: trend chart ───────────────────────
-// --- "in the wild" realistic scenes ---
 // a little analytics area chart with a launch spike to annotate
 const TR = { w: 480, h: 150, pad: 12 }
 const trend = [18, 22, 20, 26, 24, 30, 58, 64, 60, 66]
@@ -157,7 +160,6 @@ const releases = [
 ]
 
 // ── The complete kit ────────────────────────────────────────
-// ===== THE COMPLETE KIT — a real example of every asset (repeating real data is fine) =====
 
 // arrows grouped by the direction they actually point, each on a real move.
 // horizontal: A → B
@@ -230,18 +232,6 @@ const toolReqs = [
   'Resume incomplete downloads after a hiccup',
   "Work while I'm three spliffs in on a beach",
 ]
-
-// split a digit string into tokens with hand-drawn thousands commas:
-// '29915' -> ['2','9',',','9','1','5']
-const groupDigits = (str) => {
-  const out = []
-  for (let i = 0; i < str.length; i++) {
-    // comma before digit i when the digits left after it are a multiple of 3
-    if (i > 0 && (str.length - i) % 3 === 0) out.push(',')
-    out.push(str[i])
-  }
-  return out
-}
 
 // real counts, spelled — the number-words
 const wordCounts = [
@@ -349,7 +339,6 @@ const starFlags = [
 ]
 
 // ── Dataviz-annotation bar chart ────────────────────────────
-// little bar chart for the dataviz-annotation demo
 // viewBox units: base = baseline y, top = tallest bar's y, left = side margin
 const CH = { w: 560, h: 220, base: 190, top: 30, left: 28 }
 const chartData = [3, 5, 4, 8, 6, 9, 5, 7]
@@ -411,6 +400,8 @@ const subLabels = {
   fill: 'Fills',
   divider: 'Dividers',
   marks: 'Marks',
+  punct: 'Punctuation',
+  unit: 'Stipple dots',
 }
 // display order is the key order of groupLabels — one source of truth
 const order = Object.keys(groupLabels)
@@ -440,16 +431,59 @@ function copyTag(name) {
   }, 1200)
 }
 
+// ── Motion demos (anime.js SVG helpers) ─────────────────────
+const demoCircleRef = ref(null)
+const demoArrowRef = ref(null)
+const demoUnderRef = ref(null)
+const demoFrameRef = ref(null)
+
+function replayPenDemo() {
+  demoCircleRef.value?.replay()
+  setTimeout(() => demoArrowRef.value?.replay(), 180)
+  setTimeout(() => demoUnderRef.value?.replay(), 340)
+  setTimeout(() => demoFrameRef.value?.replay(), 500)
+}
+
+const morphStars = [
+  'star-4pt',
+  'star-5pt',
+  'star-6pt',
+  'star-4pt-2',
+  'star-6pt-2',
+]
+const morphArrows = [
+  'arrow-right-thick',
+  'arrow-bend-down-right',
+  'arrow-uturn',
+  'arrow-left',
+  'arrow-up-thick',
+]
+const morphShapes = [
+  'dot-lg',
+  'scribble',
+  'square-bold',
+  'star-5pt',
+  'arrow-right-thick',
+]
+
+const morphs = ref([
+  { cycle: morphStars, scale: 1.8, color: 'text-rose-500' },
+  { cycle: morphArrows, size: '3rem' },
+  { cycle: morphShapes, size: '3rem' },
+])
+const morphRefs = ref([])
+
+function stepAllMorphs() {
+  for (const mark of morphRefs.value) mark.step()
+}
+
 useHead({
   title: 'Hand-drawn asset kit',
-  // download the sprite during HTML parse (before JS runs) so the marks have
-  // their geometry by the time they hydrate — no blank-then-pop on load
-  link: [{ rel: 'preload', as: 'fetch', href: '/hand-drawn/sprite.svg' }],
 })
 </script>
 
 <template>
-  <div class="hd-page min-h-screen bg-sunken text-zinc-900 dark:text-zinc-100">
+  <div class="min-h-screen bg-sunken text-zinc-900 dark:text-zinc-100">
     <div class="max-w-screen-lg mx-auto px-4 md:px-8 py-16">
       <!-- header -->
       <header class="mb-20 max-w-prose">
@@ -481,7 +515,6 @@ useHead({
       </header>
 
       <!-- ── Integration demos ─────────── -->
-      <!-- ===== INTEGRATION DEMOS ===== -->
       <section class="space-y-24 mb-28">
         <!-- 1. footnote / sidenote markers -->
         <Demo
@@ -490,44 +523,47 @@ useHead({
           :blurb="blurbFootnoteMarkers"
         >
           <p class="text-lg leading-9 max-w-prose">
-            Delete-driven development is the house style
-            <HandDrawn
+            Delete-driven development is the house style<HandDrawn
               name="circled-1"
               size="1.05em"
-              class="mx-0.5 align-baseline"
+              class="ml-0.5"
             />
-            and the sidenotes plugin is only {{ pluginLines }} lines
-            <HandDrawn name="circled-2" size="1.05em" class="mx-0.5" />
-            because complexity is the enemy
-            <HandDrawn name="circled-3" size="1.05em" class="mx-0.5" />
-            .
+            and the sidenotes plugin is only {{ pluginLines }} lines<HandDrawn
+              name="circled-2"
+              size="1.05em"
+              class="ml-0.5"
+            />
+            because complexity is the enemy.<HandDrawn
+              name="circled-3"
+              size="1.05em"
+              class="ml-0.5"
+            />
           </p>
         </Demo>
 
-        <!-- 2. THE MONEY SHOT — a marked-up draft (full width so phrases
-             don't wrap) -->
         <Demo n="2" stacked title="A marked-up draft" :blurb="blurbMarkedDraft">
           <div class="relative text-xl leading-loose max-w-2xl">
             <p>
               We moved the whole site to
-              <span class="whitespace-nowrap">
+              <span
+                class="inline-flex max-w-full items-center align-middle whitespace-nowrap"
+              >
                 <HandDrawn
                   name="arrow-right"
                   size="1.3rem"
-                  class="text-zinc-500 dark:text-zinc-500 mx-1"
+                  class="text-zinc-500 mx-1 min-w-0"
                 />
-                <HandDrawnMark>one node process</HandDrawnMark>
+                <HandDrawnMark class="shrink-0">one node process</HandDrawnMark>
               </span>
               under pm2 — a
               <code class="text-lg">git pull</code>
               and a reload, no containers, no orchestration. It is gloriously
-              <HandDrawnMark placement="under"> boring </HandDrawnMark>
-              .
+              <HandDrawnMark placement="under">boring</HandDrawnMark>.
             </p>
           </div>
         </Demo>
 
-        <!-- 3. inline annotation, tightened -->
+        <!-- 3. inline annotation -->
         <Demo n="3" title="Inline annotation" :blurb="blurbInlineAnnotation">
           <div class="text-lg leading-9 max-w-prose space-y-7">
             <p>
@@ -552,8 +588,8 @@ useHead({
         <Demo n="4" title="A number worth circling" :blurb="blurbNumberCircled">
           <p class="text-xl md:text-2xl leading-loose max-w-prose">
             The blog has published
-            <HandDrawnMark> {{ fmt(blogWords) }} words </HandDrawnMark>
-            , across {{ fmt(blogPosts.length) }} posts.
+            <HandDrawnMark>{{ fmt(blogWords) }} words</HandDrawnMark>, across
+            {{ fmt(blogPosts.length) }} posts.
           </p>
         </Demo>
 
@@ -620,12 +656,7 @@ useHead({
           :blurb="blurbUnitCharts"
         >
           <figure>
-            <HandDrawnUnitChart
-              :value="1"
-              :total="100"
-              :columns="10"
-              size="0.8rem"
-            />
+            <HandDrawnUnitChart :value="1" size="0.8rem" />
             <figcaption
               class="mt-6 text-base text-zinc-600 dark:text-zinc-300 max-w-prose leading-7"
             >
@@ -641,10 +672,95 @@ useHead({
             </figcaption>
           </figure>
         </Demo>
+
+        <!-- 9. pen-stroke draw-in mask animation (anime.js svg.createDrawable) -->
+        <Demo n="9" title="Drawn in with a mask" :blurb="blurbDrawIn">
+          <div class="space-y-7 max-w-prose">
+            <p class="text-lg leading-10">
+              Circle the
+              <HandDrawnMark ref="demoCircleRef" draw ink-class="text-rose-500">
+                key idea
+              </HandDrawnMark>
+              <HandDrawn
+                ref="demoArrowRef"
+                name="arrow-right"
+                :scale="0.7"
+                draw
+                :draw-delay="220"
+                class="text-zinc-500 dark:text-zinc-400 mx-1.5"
+              />
+              then underline what stays
+              <HandDrawnMark
+                ref="demoUnderRef"
+                placement="under"
+                draw
+                :draw-delay="420"
+              >
+                simple </HandDrawnMark
+              >.
+            </p>
+            <HandDrawnFrame
+              ref="demoFrameRef"
+              draw
+              :draw-delay="620"
+              class="max-w-lg"
+            >
+              <p class="font-serif italic text-base leading-7">
+                Add <code class="text-sm not-italic">draw</code> to any
+                <code class="text-sm not-italic">&lt;HandDrawn&gt;</code>,
+                <code class="text-sm not-italic">&lt;HandDrawnMark&gt;</code>,
+                or
+                <code class="text-sm not-italic">&lt;HandDrawnFrame&gt;</code>.
+              </p>
+            </HandDrawnFrame>
+            <button
+              type="button"
+              class="font-mono text-xs px-3 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-zinc-500"
+              @click="replayPenDemo"
+            >
+              Replay pen
+            </button>
+          </div>
+        </Demo>
+
+        <!-- 10. live shape morphing (anime.js svg.morphTo) -->
+        <Demo n="10" title="Morphing between marks" :blurb="blurbMorph">
+          <div class="space-y-5">
+            <div class="grid grid-cols-3 gap-1 sm:gap-4 max-w-lg">
+              <div
+                v-for="demo in morphs"
+                :key="demo.cycle[0]"
+                class="flex flex-col items-center gap-3 px-0.5 sm:px-1 py-4 rounded-xl border border-zinc-200 dark:border-zinc-800"
+              >
+                <div class="h-16 flex items-center justify-center">
+                  <HandDrawnMorph
+                    ref="morphRefs"
+                    :cycle="demo.cycle"
+                    :size="demo.size"
+                    :scale="demo.scale"
+                    :class="demo.color"
+                    @change="demo.label = $event"
+                  />
+                </div>
+                <span
+                  class="font-mono text-2xs text-zinc-500 text-center break-words max-w-full"
+                >
+                  {{ demo.label || demo.cycle[0] }}
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="font-mono text-xs px-3 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-zinc-500"
+              @click="stepAllMorphs"
+            >
+              Morph all
+            </button>
+          </div>
+        </Demo>
       </section>
 
       <!-- ── Organic usage ─────────── -->
-      <!-- ===== ORGANIC USAGE: how they actually weave in ===== -->
       <section class="mb-28">
         <h2 class="text-2xl font-semibold mb-3">Weaving them in</h2>
         <p class="text-zinc-500 dark:text-zinc-400 mb-12 max-w-prose">
@@ -766,7 +882,6 @@ then read the logs and move on.</code></pre>
       </section>
 
       <!-- ── In the wild ─────────── -->
-      <!-- ===== IN THE WILD: realistic scenes ===== -->
       <section class="mb-28">
         <h2 class="text-2xl font-semibold mb-3">In the wild</h2>
         <p class="text-zinc-500 dark:text-zinc-400 mb-14 max-w-prose">
@@ -920,7 +1035,6 @@ then read the logs and move on.</code></pre>
       </section>
 
       <!-- ── From the archive ─────────── -->
-      <!-- ===== STRAIGHT FROM THE ARCHIVE: real lines, marked up ===== -->
       <section class="mb-28">
         <h2 class="text-2xl font-semibold mb-3">Straight from the archive</h2>
         <p class="text-zinc-500 dark:text-zinc-400 mb-16 max-w-prose">
@@ -940,7 +1054,7 @@ then read the logs and move on.</code></pre>
                   size="1.4rem"
                   class="text-zinc-500 dark:text-zinc-500 mx-1"
                 />
-                <HandDrawnMark>100</HandDrawnMark> </span
+                <HandDrawnMark>100</HandDrawnMark></span
               >.
             </p>
             <figcaption
@@ -955,8 +1069,7 @@ then read the logs and move on.</code></pre>
             <p class="text-xl leading-loose">
               Seeing my step count drop below 5,000 for days running is a clear
               sign I need to
-              <HandDrawnMark>touch grass</HandDrawnMark>
-              .
+              <HandDrawnMark>touch grass</HandDrawnMark>.
             </p>
             <figcaption
               class="mt-5 text-3xs uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
@@ -995,13 +1108,13 @@ then read the logs and move on.</code></pre>
                 size="1.05em"
                 class="mx-0.5 align-baseline"
               />
-              in Neo4j, then let the clusters surface
-              <HandDrawn
-                name="circled-3"
-                size="1.05em"
-                class="mx-0.5 align-baseline"
-              />
-              .
+              in Neo4j, then let the clusters
+              <span class="whitespace-nowrap"
+                >surface.<HandDrawn
+                  name="circled-3"
+                  size="1.05em"
+                  class="mx-0.5 align-baseline"
+              /></span>
             </p>
             <figcaption
               class="mt-5 text-3xs uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
@@ -1011,7 +1124,7 @@ then read the logs and move on.</code></pre>
           </figure>
 
           <!-- a pull-quote in a traced frame, one word underlined -->
-          <figure class="relative max-w-2xl px-10 py-9">
+          <figure class="relative max-w-2xl px-6 sm:px-10 py-8 sm:py-9">
             <HandDrawn
               name="box-xl"
               stretch
@@ -1022,8 +1135,7 @@ then read the logs and move on.</code></pre>
             >
               Instead of avoiding hard work or hard problems, we should make
               hard work
-              <HandDrawnMark placement="under">fun</HandDrawnMark>
-              .
+              <HandDrawnMark placement="under">fun</HandDrawnMark>.
             </blockquote>
             <figcaption
               class="relative mt-6 text-center text-3xs uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
@@ -1049,7 +1161,6 @@ then read the logs and move on.</code></pre>
       </section>
 
       <!-- ── Complete kit ─────────── -->
-      <!-- ===== THE COMPLETE KIT: a real example of every asset ===== -->
       <section class="mb-28">
         <h2 class="text-2xl font-semibold mb-3">The complete kit, in use</h2>
         <p class="text-zinc-500 dark:text-zinc-400 mb-16 max-w-prose">
@@ -1071,17 +1182,19 @@ then read the logs and move on.</code></pre>
               <div
                 v-for="a in arrowH"
                 :key="a.name"
-                class="flex items-center gap-2.5 text-sm"
+                class="flex min-w-0 items-center gap-2.5 text-sm"
               >
-                <span class="text-zinc-500 text-right shrink-0 basis-28">
+                <span
+                  class="text-zinc-500 text-right shrink-0 basis-20 sm:basis-28"
+                >
                   {{ a.a }}
                 </span>
                 <HandDrawn
                   :name="a.name"
                   size="1.5rem"
-                  class="text-zinc-700 dark:text-zinc-300 shrink-0"
+                  class="text-zinc-700 dark:text-zinc-300 min-w-0"
                 />
-                <span class="font-medium">{{ a.b }}</span>
+                <span class="font-medium shrink-0">{{ a.b }}</span>
               </div>
             </div>
 
@@ -1152,7 +1265,7 @@ then read the logs and move on.</code></pre>
                 class="flex items-baseline gap-3 flex-wrap"
               >
                 <span class="flex items-end text-zinc-800 dark:text-zinc-200">
-                  <template v-for="(t, i) in groupDigits(s.digits)" :key="i">
+                  <template v-for="(t, i) in fmt(Number(s.digits))" :key="i">
                     <span
                       v-if="t === ','"
                       aria-hidden="true"
@@ -1529,7 +1642,6 @@ then read the logs and move on.</code></pre>
                 <HandDrawnUnitChart
                   :value="6"
                   :total="10"
-                  :columns="10"
                   size="0.6rem"
                   gap="0.32rem"
                 />
@@ -1541,7 +1653,6 @@ then read the logs and move on.</code></pre>
       </section>
 
       <!-- ── Full library (click to copy) ─────────── -->
-      <!-- ===== FULL LIBRARY ===== -->
       <section>
         <h2 class="text-2xl font-semibold mb-2">The library</h2>
         <p class="text-zinc-500 mb-10 text-sm">
@@ -1572,16 +1683,14 @@ then read the logs and move on.</code></pre>
                 v-for="a in sg.items"
                 :key="a.name"
                 :title="a.desc"
-                class="gallery-tile group flex flex-col items-center justify-center gap-2 aspect-square rounded-lg border border-zinc-100 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-600 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors p-3"
+                class="group flex flex-col items-center justify-center gap-1 sm:gap-2 min-w-0 min-h-12 sm:aspect-square rounded-lg border border-zinc-100 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-600 hover:bg-zinc-50 dark:hover:bg-zinc-900 p-1 sm:p-3"
                 @click="copyTag(a.name)"
               >
-                <div
-                  class="flex-1 flex items-center justify-center w-full min-h-0"
-                >
-                  <HandDrawn :name="a.name" size="2.6rem" />
+                <div class="flex-1 flex items-center justify-center w-full">
+                  <HandDrawn :name="a.name" size="2.6rem" class="max-w-full" />
                 </div>
                 <span
-                  class="text-3xs font-mono text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-600 dark:group-hover:text-zinc-300 max-w-full text-center leading-3 break-all"
+                  class="text-3xs font-mono text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-600 dark:group-hover:text-zinc-300 max-w-full text-center leading-3 break-words"
                 >
                   {{ copied === a.name ? 'copied!' : a.name }}
                 </span>
@@ -1593,14 +1702,3 @@ then read the logs and move on.</code></pre>
     </div>
   </div>
 </template>
-
-<style scoped>
-/* ── Gallery hover ──────── */
-/* little life on hover — gallery tiles get a hand-jitter */
-.gallery-tile :deep(.hand-drawn) {
-  transition: transform 0.18s ease;
-}
-.gallery-tile:hover :deep(.hand-drawn) {
-  transform: rotate(-3deg) scale(1.08);
-}
-</style>

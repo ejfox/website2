@@ -150,8 +150,13 @@ const formatDate = (date: string) => {
   }
 }
 
+const updateDeltaArrow = (before: number, after: number) => {
+  if (after > before) return 'arrow-up-thin'
+  if (after < before) return 'arrow-down-thin'
+  return 'arrow-right-thick'
+}
+
 // ── SEO ─────────────────────────────────────────────────────
-// SEO
 usePageSeo({
   title: computed(() => prediction.value?.statement || 'Prediction'),
   description: computed(() => {
@@ -184,10 +189,27 @@ usePageSeo({
 
     <!-- Statement + Confidence -->
     <header class="mt-8 mb-6">
-      <div class="flex items-baseline gap-4 mb-3">
-        <span class="font-mono text-4xl md:text-5xl font-bold tabular-nums">
-          {{ prediction.confidence }}%
-        </span>
+      <div class="flex flex-col sm:flex-row items-baseline gap-2 sm:gap-4 mb-3">
+        <div
+          class="font-mono text-4xl md:text-5xl font-bold tabular-nums shrink-0"
+        >
+          <HandDrawnMark
+            v-if="prediction.status === 'correct'"
+            ink-class="text-success opacity-60"
+            draw
+          >
+            {{ prediction.confidence }}%
+          </HandDrawnMark>
+          <HandDrawnMark
+            v-else-if="prediction.status === 'incorrect'"
+            placement="under"
+            ink-class="text-error opacity-70"
+            draw
+          >
+            {{ prediction.confidence }}%
+          </HandDrawnMark>
+          <template v-else>{{ prediction.confidence }}%</template>
+        </div>
         <h1 class="font-serif text-xl md:text-2xl leading-tight">
           {{ prediction.statement }}
         </h1>
@@ -232,7 +254,7 @@ usePageSeo({
         Resolution
       </h2>
       <div
-        class="prose prose-sm dark:prose-invert max-w-none"
+        class="prose prose-sm dark:prose-invert max-w-none break-words"
         v-html="prediction.resolutionHtml"
       />
     </section>
@@ -243,7 +265,7 @@ usePageSeo({
         Evidence
       </h2>
       <div
-        class="prose prose-sm dark:prose-invert max-w-none"
+        class="prose prose-sm dark:prose-invert max-w-none break-words"
         v-html="prediction.evidenceHtml"
       />
     </section>
@@ -266,9 +288,20 @@ usePageSeo({
                 update.confidenceBefore !== undefined &&
                 update.confidenceAfter !== undefined
               "
-              class="tabular-nums"
+              class="inline-flex items-center gap-1 tabular-nums"
             >
-              · {{ update.confidenceBefore }}% → {{ update.confidenceAfter }}%
+              · {{ update.confidenceBefore }}%
+              <HandDrawn
+                :name="
+                  updateDeltaArrow(
+                    update.confidenceBefore,
+                    update.confidenceAfter
+                  )
+                "
+                size="0.95rem"
+                class="hd-ink"
+              />
+              {{ update.confidenceAfter }}%
             </span>
           </div>
           <div class="text-zinc-700 dark:text-zinc-300 text-sm">

@@ -7,32 +7,38 @@ inline components.
 ## Using it
 
 ```vue
-<HandDrawn name="circled-3" />                <!-- inline, tracks the text size -->
+<HandDrawn name="circled-3" />                <!-- native sheet scale -->
 <HandDrawn name="arrow-right-long" size="2rem" />
 <HandDrawn name="badge-10k" size="4rem" title="10,000 plays" />  <!-- title => exposed as an image -->
 <HandDrawn name="box-xl" stretch />           <!-- frame that fills its parent -->
+<HandDrawnFrame draw>…</HandDrawnFrame> <!-- callout / pull-quote wrapper (masked draw-in) -->
+<HandDrawnMorph :cycle="['star-4pt', 'star-5pt', 'star-6pt']" size="2rem" />
 ```
 
 - Renders **inline SVG** and inherits `currentColor`, so it adapts to dark mode and
   sits in a sentence like a glyph. Set the color via normal CSS (`class="text-rose-500"`).
-- `size` sets the height (number → px, string → any CSS length). Width follows the aspect ratio.
+- Omit `size` to render at **100% native sheet scale** (`HAND_DRAWN_SCALE = 0.65`, keeping identical pen weight and original proportions across all marks). Use `:scale="0.8"` for proportional scaling, or pass `size` to pin a specific height.
+- Add `draw` to `<HandDrawn>`, `<HandDrawnMark>`, `<HandDrawnFrame>`, or `<HandDrawnAnnotation>` for a one-shot scroll-triggered pen reveal (`animejs` `svg.createDrawable()` over an SVG mask; skipped under `prefers-reduced-motion`).
+- Click `<HandDrawnMorph>` to advance through a `:cycle` of single-contour marks.
+- Reusable helpers live in `utils/handDrawn.ts`: `circledNumberAsset(n, bold)`, `wordNumberAsset(n)`, `magnitudeBadgeAsset(value)`, `stippleMark(index)`, `resolveDrawGesture(asset, mode)`, and `buildDrawMaskPath(asset, gesture)`.
 - Browse the whole library + integration demos at **`/hand-drawn`**.
 
 ## Using them organically (three hooks)
 
-**1. In prose — the `:hd` directive** (build-time, like `:prediction` / `::gear`):
+**1. In prose — the `:hd`, `:hd-mark`, and `:hd-under` directives** (build-time, like `:prediction` / `::gear`):
 
 ```md
 The deploy is just pm2 reload :hd{name="arrow-bend-down-right"} read the logs.
 Big year :hd[record]{name="badge-100k" size="3rem"}.
+We moved to :hd-mark[one node process] and it is gloriously :hd-under[boring].
 ```
 
-`remarkHandDrawn` turns it into `<span data-hd="…">`; `plugins/hand-drawn.client.ts`
-swaps in the SVG. After editing markdown, run `yarn blog:process`.
+`remarkHandDrawn` turns them into `<span data-hd="…">` / `<span data-hd-mark="…">`;
+`plugins/hand-drawn.client.ts` swaps in the SVG. After editing markdown, run `yarn blog:process`.
 
 **2. Automatic — no new syntax.** `plugins/hand-drawn.client.ts` upgrades existing
-markup inside `.blog-post-content`: footnote markers ¹²³ → circled numbers ①②③
-(1–12), and `<hr>` (`---`) → a hand-drawn divider. Old posts get it for free.
+markup inside `.blog-post-content`: footnote markers ¹²³ and desktop sidenote prefixes →
+circled numbers ①②③ (1–12), and `<hr>` (`---`) → a hand-drawn divider. Old posts get it for free.
 
 **3. On charts — `<HandDrawnAnnotation>`.** Point / circle / label coordinates over
 any viz (SVG or canvas). Put it in a `position:relative` wrapper; use **%** for x/y
@@ -46,8 +52,6 @@ so marks track a responsively-scaled chart.
 </div>
 ```
 
-`rotate`/`flipX` aim arrows; `anchor` ("center" | "tip" | "tail") sets how (x,y) maps to the mark.
-
 ## How it works (and how to add assets)
 
 Each asset is just a **viewBox rectangle** into `master.svg`'s coordinate space, so a
@@ -58,7 +62,7 @@ once, then every `<HandDrawn>` is an `<svg :viewBox><use href="#hd-<name>"/></sv
 
 **Never point marks at one shared group of all 962 paths.** A `<use>` clones its whole
 target, so /hand-drawn's ~470 marks cloned ~450k paths and crashed Safari (fixed
-2026-12-07). Now they clone ~1,250.
+2026-12-07). Now they clone only the paths in each crop.
 
 Files:
 
@@ -66,13 +70,11 @@ Files:
 |------|------|
 | `master.svg` | source art (traced sheet) — source of truth |
 | `catalog.json` | **the curated taxonomy** — `{name,group,sub,desc,x,y,w,h}` per asset |
-| `CATALOG.md` | human-readable listing of every shape, grouped (generated) |
-| `element-bboxes.csv` | raw per-element `x,y,w,h` from the browser `getBBox()` — provenance for the rects |
 | `leaf-bboxes.json` | **generated** by `measureHandDrawn.mjs` — bbox of every path/text, used to split the sprite per asset |
 | `manifest.json` | **generated** — the catalog padded + carried into the app |
 | `../../public/hand-drawn/sprite.svg` | **generated** — recolored per-asset geometry groups |
 
-To add or rename an asset: find its region in `element-bboxes.csv` (or eyeball x/y/w/h
+To add or rename an asset: find its region in `leaf-bboxes.json` (or eyeball x/y/w/h
 against `master.svg`), add/edit a line in `catalog.json`, then:
 
 ```bash

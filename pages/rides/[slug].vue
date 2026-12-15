@@ -987,7 +987,7 @@ useHead({ title: `${ride.value.title} — Rides — EJ Fox` })
           <!-- ref="hud": its measured height feeds the phone projection fit. -->
           <div
             ref="hud"
-            class="absolute top-4 left-4 right-8 md:right-auto md:top-8 md:left-8 font-mono tabular-nums bg-white/80 dark:bg-black/80 backdrop-blur border border-zinc-200 dark:border-zinc-800 px-2 md:px-3 py-2"
+            class="absolute top-4 left-4 right-12 md:right-auto md:top-8 md:left-8 font-mono tabular-nums bg-white/80 dark:bg-black/80 backdrop-blur border border-zinc-200 dark:border-zinc-800 px-2 md:px-3 py-2"
           >
             <!-- each reading stays on one line; readings wrap as units -->
             <div
@@ -1058,10 +1058,11 @@ useHead({ title: `${ride.value.title} — Rides — EJ Fox` })
             </div>
           </div>
           <div
-            class="absolute top-4 right-4 md:top-8 md:right-8 font-mono text-zinc-500 dark:text-zinc-600 text-center select-none"
+            class="absolute top-4 right-4 md:top-8 md:right-8 font-mono text-zinc-600 dark:text-zinc-400 text-center select-none flex flex-col items-center"
+            aria-label="North"
           >
-            <div style="font-size: 12px">↑</div>
-            <div style="font-size: 9px; letter-spacing: 0.2em">N</div>
+            <HandDrawn name="arrow-compass" :scale="0.85" />
+            <div class="mt-1 text-4xs tracking-[0.2em]">N</div>
           </div>
           <div
             class="absolute right-4 md:right-8 font-mono text-zinc-500 dark:text-zinc-500"

@@ -38,7 +38,7 @@ the tag before you decide a component is unused.
 | `stats/` | One component per `/stats` section (`GitHubStats`, `ChessStats`, `LetterboxdStats`…), plus shared pieces: `StatSection`, `StatsSectionHeader`, `StatsDataState`, `StatsSectionSkeleton`, `StatRow`, `ActivityCalendar` | `pages/stats.vue` |
 | `github/` | d3/canvas code views: `CommitHeatmap`, `CommitMatrix`, `CodeNetwork`, plus `GithubRepoCard`, `LanguageBar`, `GistPreview` | `pages/github/*`, `pages/stats.vue`, `pages/gists.vue` |
 | `gear/` | `GearItem` (table row), `GearSpecimenPlate`, three.js `Gear3DGallery` / `GearModelViewer` / `GearCard3D`; `GearCardInline` is mounted into posts by `plugins/gear-cards.client.ts` | `pages/gear/index.vue`, `pages/gear/[slug].vue` |
-| `hand-drawn/` | Scanned notebook marks laid over the page: `HandDrawn` (base), `HandDrawnMark`, `HandDrawnAnnotation`, `HandDrawnUnitChart` | `pages/hand-drawn.vue`, several stats sections |
+| `hand-drawn/` | Scanned notebook marks laid over the page: `HandDrawn` (base + mask draw-in), `HandDrawnMark`, `HandDrawnFrame`, `HandDrawnMorph`, `HandDrawnAnnotation`, `HandDrawnUnitChart` | `pages/hand-drawn.vue`, stats, predictions, rides, process, blog chrome, error page |
 | `projects/` | `ProjectRow` (flagship, image-first) and `ProjectArchiveCard` (dense grid) | `pages/projects/index.vue` |
 | `ui/` | Site-wide: `Footer`, `AnimatedNumber`, `SupportLinks`, `WebVitalsReporter` (dev overlay) | `layouts/default.vue`, stats, `pages/projects/[slug].vue` |
 | `widgets/` | `PullQuote`, `ScrollIndicator`: scrollytelling bits for the Peter Todd page | `pages/blog/2024/the-mystery-of-peter-todd.vue` |

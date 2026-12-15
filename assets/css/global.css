@@ -1495,9 +1495,66 @@ img[data-loading='lazy']::before {
 .hd-footnote-ref {
   text-decoration: none;
 }
+.hd-footnote-ref svg {
+  margin: 0 0.1em;
+}
 .hd-inline {
   display: inline-flex;
   align-items: center;
+}
+/* Shared by HandDrawnMark and the markdown directives. */
+.hd-mark,
+.hd-prose-mark {
+  position: relative;
+  display: inline-block;
+}
+.hd-mark__text,
+.hd-prose-mark__text {
+  position: relative;
+  z-index: 1;
+}
+.hd-mark__ink,
+.hd-prose-mark__ink {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+.hd-mark .hd-mark__ink .hand-drawn {
+  display: block;
+}
+/* Reserve the full loop on both sides, including room for punctuation. */
+.hd-mark--around,
+.hd-prose-mark--around {
+  margin-inline: calc(var(--hd-space, 0.7em) + var(--hd-reach, 0px));
+  margin-block: 0.3em;
+}
+/* Prose uses the unfiltered scans. The medium loop has wider blank edges. */
+.hd-prose-mark--around:has(use[href='#hd-circle-sm']) {
+  --hd-space: 1.25em;
+  --hd-inset: -1em;
+}
+.hd-prose-mark--around:has(use[href='#hd-circle-md']) {
+  --hd-space: 1.25em;
+  --hd-inset: -1.6em;
+}
+.hd-mark--around .hd-mark__ink,
+.hd-prose-mark--around .hd-prose-mark__ink {
+  inset-inline: calc(var(--hd-inset, -0.7em) - var(--hd-reach, 0px));
+  top: -0.58em;
+  bottom: -0.52em;
+}
+.hd-mark--under .hd-mark__ink,
+.hd-prose-mark--under .hd-prose-mark__ink {
+  inset-inline: -0.05em;
+  top: 100%;
+  height: var(--hd-under-h, 0.34em);
+  margin-top: -0.04em;
+}
+.sidenote-num {
+  margin-right: 0.1em;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: baseline;
 }
 /* The annotation ink: 1-bit grey. Not a palette grey — black or white at low
    alpha, so a mark reads as the same pencil over any background in its mode */

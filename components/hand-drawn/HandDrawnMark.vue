@@ -1,113 +1,50 @@
 <!--
   @file HandDrawnMark.vue
   @description Inline hand-drawn ring around (or scribble under) a word in
-    prose. Auto-picks and varies the loop per instance; see the script block.
-    Used on pages/hand-drawn.vue and pages/stats.vue.
-  @props name ('auto'), placement ('around' | 'under'), inkClass, tone
-  @slot the marked text
+    prose. Long phrases need extra room at both ends of the loop.
 -->
-<script setup>
-/**
- * Lay a hand-drawn mark tightly over or under a word/phrase — the marked-up-draft
- * vocabulary, inline in real prose:
- *
- *   Just <HandDrawnMark>pm2 reload</HandDrawnMark>, no orchestration.
- *   This is the <HandDrawnMark placement="under">whole point</HandDrawnMark>.
- *
- * The mark stretches to fit the text box. Because the ring assets are all ~square
- * natively, a small ring stretched across a long phrase goes razor-thin while the
- * same ring around a short word looks hand-drawn. So by default we MEASURE the text
- * and pick a ring whose native size ≈ the rendered width — keeping the pen stroke
- * consistent whether we loop a 3-char number or a 3-word phrase. Pass an explicit
- * `name` to override the auto pick.
- */
+<script>
 import { computed, ref, onMounted } from 'vue'
 import { useElementSize } from '@vueuse/core'
+import { handDrawnRing } from '~/utils/handDrawn'
 
+// Keep this counter in the plain script. Setup would restart it for every mark.
+let _seq = 0
+const nextSeq = () => _seq++
+</script>
+
+<script setup>
 const props = defineProps({
-  // force a specific asset (e.g. "circle-lg" / "mark-dash"); "auto" lets the mark
-  // size AND vary itself
-  name: { type: String, default: 'auto' },
-  // 'around' wraps the text (ring); 'under' sits beneath it (scribble / underline)
   placement: { type: String, default: 'around' },
-  // ink: a class (default: the site's 1-bit grey, .hd-ink in global.css) ...
   inkClass: { type: String, default: 'hd-ink' },
-  // ... or any CSS colour, which wins over the class
-  tone: { type: String, default: '' },
+  draw: Boolean,
+  drawDelay: { type: Number, default: 0 },
 })
 
 const root = ref(null)
+const markRef = ref(null)
 const { width } = useElementSize(root)
-
-// Every mark claims a sequence number on mount (client-only, so SSR stays stable)
-// and uses it to vary ITSELF — different loop, tilt, mirror and thinning — so no two
-// marks on a page look like the same stamp pasted twice. Fully automatic: a caller
-// just writes <HandDrawnMark>. This IS the hand-drawn illusion; don't hand-tune it.
-// Module-level, so the count runs across every mark in the session (it never
-// resets on navigation; that only shifts which variant a mark starts on).
-let _seq = 0
 const seq = ref(0)
 onMounted(() => {
-  seq.value = _seq++
+  seq.value = nextSeq()
 })
 
-// candidate loops at this rendered width (kept close so the ring barely stretches)
-const ringPool = (w) =>
-  w <= 52
-    ? ['circle-sm', 'circle-xs']
-    : w <= 108
-      ? ['circle-md', 'circle-sm']
-      : ['circle-lg', 'circle-md']
-
-// how far each loop's stroke can erode before it vanishes (thinner native = less)
-const SAFE_ERODE = {
-  'circle-xs': 0.55,
-  'circle-sm': 1.0,
-  'circle-md': 1.1,
-  'circle-lg': 1.15,
-}
-
-// distinct (which-loop, tilt°, mirror) recipes; seq walks them so the first six marks
-// are guaranteed visually different before anything can repeat
-const VARIANTS = [
-  { ring: 0, rot: -3.5, flip: false },
-  { ring: 1, rot: 2.5, flip: true },
-  { ring: 0, rot: 3.5, flip: true },
-  { ring: 1, rot: -2, flip: false },
-  { ring: 0, rot: -1.5, flip: true },
-  { ring: 1, rot: 4, flip: false },
-]
-const recipe = computed(() => VARIANTS[seq.value % VARIANTS.length])
-
-const resolvedName = computed(() => {
-  if (props.name !== 'auto') return props.name
-  if (props.placement === 'under') return 'scribble'
-  // width is 0 during SSR and before the first measure; 90 picks the md pool.
-  const pool = ringPool(width.value || 90)
-  return pool[recipe.value.ring % pool.length]
+const mark = computed(() => {
+  if (props.placement === 'under') return { name: 'scribble' }
+  return handDrawnRing(width.value || 90, seq.value)
 })
 
-// nudge the underline's thickness up a touch as the phrase widens, so a stretched
-// scribble doesn't thin out to a hairline. stays between 0.26em and 0.4em.
 const markVars = computed(() => {
-  if (props.placement !== 'under') return {}
-  const h = Math.min(0.4, Math.max(0.26, (width.value || 0) / 700 + 0.26))
+  if (props.placement === 'around') return { '--hd-reach': mark.value.reach }
+  const h = Math.min(0.4, width.value / 700 + 0.26)
   return { '--hd-under-h': `${h.toFixed(3)}em` }
 })
 
-// auto thinning, for rings only (scribbled underlines stay as-drawn)
-const erode = computed(() =>
-  props.placement === 'around' ? (SAFE_ERODE[resolvedName.value] ?? 1.0) : 0
-)
+function replay() {
+  markRef.value?.replay()
+}
 
-// ink colour (tone wins over the class) + the auto tilt/mirror
-const inkStyle = computed(() => {
-  const s = props.tone ? { color: props.tone } : {}
-  if (props.placement === 'around') {
-    s.transform = `rotate(${recipe.value.rot}deg)${recipe.value.flip ? ' scaleX(-1)' : ''}`
-  }
-  return s
-})
+defineExpose({ replay })
 </script>
 
 <template>
@@ -121,48 +58,18 @@ const inkStyle = computed(() => {
     <span
       class="hd-mark__ink"
       :class="inkClass"
-      :style="inkStyle"
+      :style="{ transform: mark.transform }"
       aria-hidden="true"
     >
-      <HandDrawn :name="resolvedName" stretch :erode="erode" />
+      <HandDrawn
+        ref="markRef"
+        :name="mark.name"
+        stretch
+        :erode="mark.erode"
+        :draw="draw"
+        :draw-duration="700"
+        :draw-delay="drawDelay"
+      />
     </span>
   </span>
 </template>
-
-<style scoped>
-.hd-mark {
-  position: relative;
-  display: inline-block;
-}
-.hd-mark__text {
-  position: relative;
-  z-index: 1;
-}
-.hd-mark__ink {
-  position: absolute;
-  pointer-events: none;
-  z-index: 0;
-}
-.hd-mark__ink :deep(.hand-drawn) {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-/* wrap the whole word box — reach well into the spaces on either side so the
-   loop curves around the word instead of clipping the first/last letters */
-.hd-mark--around .hd-mark__ink {
-  left: -0.8em;
-  right: -0.8em;
-  top: -0.42em;
-  bottom: -0.38em;
-}
-/* sit just below the baseline — height tracks width (via --hd-under-h) so a
-   wide stretch reads as a line, not a sprawl */
-.hd-mark--under .hd-mark__ink {
-  left: -0.05em;
-  right: -0.05em;
-  top: 100%;
-  height: var(--hd-under-h, 0.32em);
-  margin-top: -0.04em;
-}
-</style>

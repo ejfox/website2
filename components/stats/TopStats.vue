@@ -73,13 +73,7 @@ const postsThisMonth = computed(() => {
 
 <template>
   <div class="flex flex-wrap justify-center sm:justify-between gap-2">
-    <!-- ── GitHub ─────────────────────────────────────────────── -->
-    <!-- GitHub Contributions -->
-    <div
-      v-if="stats.github?.stats"
-      class="top-stat-card"
-      :style="{ '--stat-index': 0 }"
-    >
+    <div v-if="stats.github?.stats" class="top-stat-card">
       <div class="stat-value">
         <AnimatedNumber
           :value="stats.github.stats.totalContributions"
@@ -102,9 +96,7 @@ const postsThisMonth = computed(() => {
       </div>
     </div>
 
-    <!-- ── Writing: posts and words ───────────────────────────── -->
-    <!-- Blog Stats -->
-    <div v-if="blogStats" class="top-stat-card" :style="{ '--stat-index': 1 }">
+    <div v-if="blogStats" class="top-stat-card">
       <div class="stat-value">
         <AnimatedNumber
           :value="blogStats.totalPosts"
@@ -133,10 +125,9 @@ const postsThisMonth = computed(() => {
       <StatsDataState message="Loading blog stats..." type="loading" />
     </div>
 
-    <!-- Total Words -->
-    <div v-if="blogStats" class="top-stat-card" :style="{ '--stat-index': 2 }">
+    <div v-if="blogStats" class="top-stat-card">
       <div class="stat-value">
-        <HandDrawnMark>
+        <HandDrawnMark class="shrink-0">
           <AnimatedNumber
             :value="blogStats.totalWords"
             format="commas"
@@ -165,13 +156,7 @@ const postsThisMonth = computed(() => {
       <StatsDataState message="Loading word counts..." type="loading" />
     </div>
 
-    <!-- ── Practice: LeetCode, chess, typing ──────────────────── -->
-    <!-- LeetCode Problems -->
-    <div
-      v-if="stats.leetcode?.submissionStats"
-      class="top-stat-card"
-      :style="{ '--stat-index': 3 }"
-    >
+    <div v-if="stats.leetcode?.submissionStats" class="top-stat-card">
       <div class="stat-value">
         <AnimatedNumber
           :value="totalLeetCodeSolved"
@@ -189,12 +174,7 @@ const postsThisMonth = computed(() => {
       </div>
     </div>
 
-    <!-- Chess Rating -->
-    <div
-      v-if="stats.chess"
-      class="top-stat-card"
-      :style="{ '--stat-index': 4 }"
-    >
+    <div v-if="stats.chess" class="top-stat-card">
       <div class="stat-value">
         <AnimatedNumber
           :value="chessRating"
@@ -219,12 +199,7 @@ const postsThisMonth = computed(() => {
       </div>
     </div>
 
-    <!-- Typing Speed -->
-    <div
-      v-if="stats.monkeyType?.typingStats"
-      class="top-stat-card"
-      :style="{ '--stat-index': 5 }"
-    >
+    <div v-if="stats.monkeyType?.typingStats" class="top-stat-card">
       <!-- server/api/monkeytype.get.ts emits averageWpm; averageWPM is a
            fallback for the older casing -->
       <div class="stat-value">
@@ -259,13 +234,12 @@ const postsThisMonth = computed(() => {
 .top-stat-card {
   @apply text-center p-4 flex-1;
   min-width: 100px;
-  /* at 0% the radial glow is invisible; nothing in the repo changes it */
-  --card-glow: 0%;
-  background: radial-gradient(
-    circle at center,
-    rgba(156, 163, 175, var(--card-glow)) 0%,
-    transparent 70%
-  );
-  transform-style: preserve-3d;
+}
+.stat-value {
+  @apply flex justify-center;
+}
+/* Give plain numbers the same space as the ring. */
+.stat-value > :not(.hd-mark) {
+  margin-block: 0.3em;
 }
 </style>
