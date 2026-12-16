@@ -21,6 +21,7 @@ evidence: >-
   payrolls were -6,000, and the drop in the rate came from people leaving the
   labor force.
 hash: 2473b782afa624115c78ba6ee91efd68aae3beab945a427923c2ed2304972c67
+gitCommit: 284c02f1a97e8115dd8d9a4346f7af0821bb78dd
 ---
 
 # Resolution Criteria
