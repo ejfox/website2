@@ -18,6 +18,7 @@ evidence: >-
   93%. OpenAI had planned a fall 2026 debut that slipped to "some point in
   2027".
 hash: cd1155414fdbfa11085c054b908342bc034e3c39456b26731289d8c2c39e9af8
+gitCommit: a47eb9acc0d1c3faf3824647b6be9a314f61d8a1
 ---
 
 # Resolution Criteria
