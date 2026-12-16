@@ -56,6 +56,7 @@ interface Prediction {
   }>
   hash?: string
   gitCommit?: string
+  crowd?: { confidence: number; source: string }
 }
 
 // ── Data loading ────────────────────────────────────────────
@@ -162,6 +163,13 @@ const brier = computed(() => ({
     calibration.value?.brier_score ??
     null,
 }))
+// Resolved calls with a recorded crowd number (scripts/utils/brier.mjs)
+const vsCrowd = computed<{
+  n: number
+  beat: number
+  brier_me: number
+  brier_crowd: number
+} | null>(() => calibration.value?.vs_crowd ?? null)
 const hasBrier = computed(
   () =>
     typeof brier.value.signed === 'number' ||
@@ -302,6 +310,19 @@ usePageSeo({
               >(0 = perfect, 0.25 = coin flip)</span
             >
           </div>
+          <div v-if="vsCrowd" class="text-xs text-zinc-500">
+            Vs the crowd: closer on
+            <span class="tabular-nums"
+              >{{ vsCrowd.beat }} of {{ vsCrowd.n }}</span
+            >
+            · Brier
+            <span class="tabular-nums">{{ vsCrowd.brier_me.toFixed(3) }}</span>
+            me,
+            <span class="tabular-nums">{{
+              vsCrowd.brier_crowd.toFixed(3)
+            }}</span>
+            crowd
+          </div>
         </div>
       </header>
 
@@ -354,6 +375,13 @@ usePageSeo({
                   >
                     {{ prediction.confidence }}%
                   </NuxtLink>
+                  <div
+                    v-if="prediction.crowd"
+                    class="text-3xs text-zinc-500"
+                    :title="`${prediction.crowd.source} on the day of the call`"
+                  >
+                    crowd {{ prediction.crowd.confidence }}%
+                  </div>
                 </td>
                 <td
                   class="py-3 pr-3 sm:pr-4 align-top font-serif text-sm leading-6 text-zinc-900 dark:text-zinc-100"

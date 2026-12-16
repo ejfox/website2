@@ -38,6 +38,7 @@ interface PredictionResponse {
     reasoning?: string
   }>
   related?: string[]
+  crowd?: { confidence: number; source: string; url?: string; date?: string }
   relatedPredictions?: Array<{
     id: string
     slug: string
@@ -235,6 +236,17 @@ usePageSeo({
           }}
         </span>
         <span v-if="deadline">· {{ deadline }}</span>
+        <span v-if="prediction.crowd">
+          · crowd
+          <span class="tabular-nums">{{ prediction.crowd.confidence }}%</span>
+          (<a
+            v-if="prediction.crowd.url"
+            :href="prediction.crowd.url"
+            class="underline"
+            >{{ prediction.crowd.source }}</a
+          ><template v-else>{{ prediction.crowd.source }}</template
+          >)
+        </span>
       </div>
     </header>
 

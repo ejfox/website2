@@ -115,6 +115,31 @@ async function createPrediction() {
       message: 'Why do you believe this? (reasoning)',
       default: '',
     },
+    // The crowd's number today, for the statement as written: scored against
+    // mine once it resolves (crowdComparison in scripts/utils/brier.mjs)
+    {
+      type: 'input',
+      name: 'crowdConfidence',
+      message: "Crowd's probability today, 0-100 (blank to skip):",
+      default: '',
+      validate: (input) =>
+        input === '' ||
+        (Number(input) >= 0 && Number(input) <= 100) ||
+        'A number 0-100, or blank',
+    },
+    {
+      type: 'input',
+      name: 'crowdSource',
+      message: 'Whose number? (Polymarket, Kalshi, Metaculus, a person…)',
+      when: (a) => a.crowdConfidence !== '',
+    },
+    {
+      type: 'input',
+      name: 'crowdUrl',
+      message: 'Source URL (blank to skip):',
+      default: '',
+      when: (a) => a.crowdConfidence !== '',
+    },
   ])
 
   const slug = makeSlug(answers.statement)
@@ -129,6 +154,15 @@ async function createPrediction() {
     categories: answers.categories,
     created: now,
     visibility: 'public',
+  }
+
+  if (answers.crowdConfidence !== '') {
+    frontmatter.crowd = {
+      confidence: Number(answers.crowdConfidence),
+      source: answers.crowdSource,
+      ...(answers.crowdUrl && { url: answers.crowdUrl }),
+      date: now.slice(0, 10),
+    }
   }
 
   if (answers.evidence) {

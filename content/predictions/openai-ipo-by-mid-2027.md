@@ -12,6 +12,11 @@ categories:
   - markets
 created: '2026-12-16T20:00:00.000Z'
 visibility: public
+crowd:
+  confidence: 49.5
+  source: Polymarket
+  url: https://fourweekmba.com/ai-openai-eyes-first-half-2027-ipo-bettors-put-odds-at-49-5/
+  date: '2026-12-16'
 evidence: >-
   Called on 2026-12-16 against the crowd. Polymarket had an OpenAI IPO by June
   30, 2027 at about 49.5%, and Kalshi had Anthropic listing before OpenAI at

@@ -15,6 +15,11 @@ categories:
   - forecasting
 created: '2026-12-16T20:00:00.000Z'
 visibility: public
+crowd:
+  confidence: 26
+  source: Forecasting Research Institute
+  url: https://www.technologyreview.com/2026/12/09/1151901/ai-2027-report-checked-if-on-track/
+  date: '2026-12-16'
 evidence: >-
   Called on 2026-12-16 against the crowd. The Forecasting Research Institute put
   an automated-AI-R&D "fast year" by end of 2027 at 26%. Daniel Kokotajlo (AI

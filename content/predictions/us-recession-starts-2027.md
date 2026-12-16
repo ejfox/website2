@@ -12,6 +12,11 @@ categories:
   - markets
 created: '2026-12-16T20:00:00.000Z'
 visibility: public
+crowd:
+  confidence: 24
+  source: Kalshi
+  url: https://unusualwhales.com/news/us-recession-2027-odds-fall-2026-12-05
+  date: '2026-12-16'
 evidence: >-
   Called on 2026-12-16 against the crowd. Kalshi had a 2027 recession at 24%,
   down from 41% in May. The Fed had just raised rates under Kevin Warsh in the

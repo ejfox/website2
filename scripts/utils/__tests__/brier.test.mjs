@@ -4,6 +4,7 @@ import {
   asUpdated,
   brierScore,
   calibrationBuckets,
+  crowdComparison,
   round3,
 } from '../brier.mjs'
 
@@ -97,5 +98,35 @@ describe('calibrationBuckets', () => {
       '80-89%',
     ])
     expect(updated.reduce((n, b) => n + b.count, 0)).toBe(4)
+  })
+})
+
+describe('crowdComparison', () => {
+  it('is null when no resolved call recorded a crowd number', () => {
+    expect(crowdComparison(RESOLVED)).toBe(null)
+    expect(
+      crowdComparison([{ confidence: 60, crowd: { confidence: 24 } }])
+    ).toBe(null)
+  })
+
+  it('scores my as-published number against the crowd, per call', () => {
+    const vs = crowdComparison([
+      // I said 25 (signed), crowd 50, it happened: crowd was closer
+      { ...MAMDANI, crowd: { confidence: 50 } },
+      // I said 60, crowd 24, it happened: I was closer
+      {
+        confidence: 60,
+        resolved: true,
+        status: 'correct',
+        crowd: { confidence: 24 },
+      },
+      // no crowd number: left out
+      RESOLVED[1],
+    ])
+    expect(vs.n).toBe(2)
+    expect(vs.beat).toBe(1)
+    // me: (0.75^2 + 0.4^2) / 2; crowd: (0.5^2 + 0.76^2) / 2
+    expect(vs.brier_me).toBe(round3((0.5625 + 0.16) / 2))
+    expect(vs.brier_crowd).toBe(round3((0.25 + 0.5776) / 2))
   })
 })

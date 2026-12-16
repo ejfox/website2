@@ -79,3 +79,33 @@ export function calibrationBuckets(predictions, confOf = asUpdated) {
 
 export const round3 = (n) =>
   typeof n === 'number' ? Math.round(n * 1000) / 1000 : null
+
+/**
+ * Me vs the crowd. `crowd.confidence` in frontmatter is the market's (or
+ * forecaster's) probability for the statement AS WRITTEN, on the day the call
+ * was made. Only resolved predictions that carry one count. Scores my
+ * as-published number, since that's the one made on the same day as the crowd's.
+ */
+export function crowdComparison(predictions) {
+  const rows = predictions.filter(
+    (p) => isScorable(p) && typeof p.crowd?.confidence === 'number'
+  )
+  if (rows.length === 0) return null
+  const err = (c, p) => (c / 100 - (p.status === 'correct' ? 1 : 0)) ** 2
+  let me = 0
+  let crowd = 0
+  let beat = 0
+  for (const p of rows) {
+    const m = err(asSigned(p), p)
+    const c = err(p.crowd.confidence, p)
+    me += m
+    crowd += c
+    if (m < c) beat++
+  }
+  return {
+    n: rows.length,
+    beat,
+    brier_me: round3(me / rows.length),
+    brier_crowd: round3(crowd / rows.length),
+  }
+}

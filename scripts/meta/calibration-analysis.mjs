@@ -22,6 +22,7 @@ import {
   BASES,
   brierScore,
   calibrationBuckets,
+  crowdComparison,
   round3,
 } from '../utils/brier.mjs'
 
@@ -115,6 +116,8 @@ async function main() {
       brier_score: brier.as_updated,
       calibration: calibrationBy.as_updated,
       by_category: byCategory,
+      // Resolved calls that recorded a crowd number: how often I beat it
+      vs_crowd: crowdComparison(predictions),
     }
 
     const outputPath = join(
@@ -157,6 +160,13 @@ async function main() {
           `  ${bucket.label}: ${bucket.accuracy}% actual (expected ${bucket.expected}%, ${delta}pp) [n=${bucket.count}]`
         )
       })
+    }
+
+    const vs = analysis.vs_crowd
+    if (vs) {
+      console.log(
+        `\nVs the crowd: beat it on ${vs.beat} of ${vs.n} (Brier me ${vs.brier_me} vs crowd ${vs.brier_crowd})`
+      )
     }
 
     console.log(`\nSaved to data/calibration-analysis.json`)

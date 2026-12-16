@@ -45,6 +45,8 @@ export default defineEventHandler(async () => {
           evidence: body.trim(),
           resolution: data.resolution,
           related: data.related || [],
+          // { confidence, source, url?, date }: the crowd's number on call day
+          crowd: data.crowd,
           updates: data.updates || [],
           updatedAt: data.updatedAt,
           // Provenance that is actually checkable today: the public commit that
