@@ -17,6 +17,7 @@ evidence: >-
   high. Standard Chartered had just cut its end-2027 target to $100,000 (from
   $200,000); Galaxy Digital had called $250,000.
 hash: 230c7404a67a9d339da2f7a6674b54bffe86f0329f2ebc05dcd597f10cbecb3f
+gitCommit: 7dae73f1bbd63746061a2f0e0e6baa920b6e9b08
 ---
 
 # Resolution Criteria
