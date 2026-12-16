@@ -17,6 +17,7 @@ evidence: >-
   down from 41% in May. The Fed had just raised rates under Kevin Warsh in the
   same month payrolls went negative.
 hash: 6a264345d44dd024dc7ce9e318f77ba866832d96af0eda6397e06fca65013179
+gitCommit: 4f9f90b2cce26a2fcb702476c76f3819f3a6e55a
 ---
 
 # Resolution Criteria
