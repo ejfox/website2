@@ -21,6 +21,7 @@ evidence: >-
   2027) said reality is "roughly on track", and MIT Technology Review found
   coding and hacking ahead of that scenario but productivity behind it.
 hash: f8296cc303a92e681e043c668ac011773e843b3ed58f100c4eb78392080444dc
+gitCommit: 0560d12670b4c96273b9aa9647d1a62dc8982d35
 ---
 
 # Resolution Criteria
