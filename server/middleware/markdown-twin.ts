@@ -11,7 +11,7 @@
  *   reveals that a draft exists.
  *
  *   Only acts on /blog/**.md; everything else falls straight through.
- *   Order: fifth in filename order (after legacy-redirect, before
+ *   Order: sixth in filename order (after legacy-redirect, before
  *   week-notes-gone). Rules + tests: server/utils/markdownTwin.ts,
  *   server/utils/__tests__/markdownTwin.test.ts.
  */

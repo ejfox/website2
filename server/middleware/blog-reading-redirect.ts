@@ -12,7 +12,7 @@
  *   reading-note URL. Matching that here rather than in routeRules because the
  *   link arrives as `%20`, `%2520` or a literal space depending on the client.
  *
- *   Order: second in filename order, after blog-projects-redirect and before
+ *   Order: third in filename order, after blog-projects-redirect and before
  *   json-twin, so /blog/reading/x.json is 301'd to /reading/x.json first.
  */
 import { sendRedirect } from 'h3'

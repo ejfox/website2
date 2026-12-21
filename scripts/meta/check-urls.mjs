@@ -4,8 +4,10 @@
  * @description Fails when a public URL stops resolving, or a wikilink meant
  *   for a post points at a tag page. The rules live in
  *   scripts/utils/url-stability.mjs. Reads content/blog via git (ref, index or
- *   worktree), data/published-urls.json (seed, see seed-published-urls.mjs) and
- *   data/gone-urls.json. Read-only, no network. Exit 1 = broken, 2 = crashed.
+ *   worktree), data/published-urls.json (seed, see seed-published-urls.mjs),
+ *   data/gone-urls.json and data/redirects.txt (also checked line by line:
+ *   well-formed, and each target on this site is a public page). Read-only,
+ *   no network. Exit 1 = broken, 2 = crashed.
  *
  *   yarn check:urls                                     # = --base origin/main
  *   node scripts/meta/check-urls.mjs                    # working tree vs Wayback seed
@@ -25,6 +27,7 @@ import { fileURLToPath } from 'node:url'
 import { createJiti } from 'jiti'
 import {
   findBareWikilinksToPosts,
+  findBrokenRedirects,
   findBrokenUrls,
   parseEntries,
   publicRoutes,
@@ -140,9 +143,16 @@ async function main() {
   const legacy = await jiti.import(
     path.join(ROOT, 'server/utils/legacyRedirect.ts')
   )
+  const { parseRedirects } = await jiti.import(
+    path.join(ROOT, 'server/utils/permaRedirects.ts')
+  )
+  const perma = parseRedirects(
+    await fs.readFile(path.join(ROOT, 'data/redirects.txt'), 'utf8')
+  )
   const opts = {
     legacy,
     gone: await readJson('data/gone-urls.json'),
+    redirects: perma.map,
   }
 
   const head = parseEntries(
@@ -171,7 +181,18 @@ async function main() {
   // ── Check and report ─────────────────────────────────────────
   const broken = findBrokenUrls(required, head, opts)
   const bare = findBareWikilinksToPosts(head, opts)
+  const deadRedirects = findBrokenRedirects(perma.map, head, opts)
 
+  if (perma.errors.length || deadRedirects.length) {
+    console.error(`\n✗ data/redirects.txt has lines that won't work:\n`)
+    for (const e of perma.errors) console.error(`  ${e}`)
+    for (const d of deadRedirects) {
+      console.error(`  ${d.from} → ${d.to}: the target is not a public page`)
+    }
+    console.error(
+      `\n  Fix the line, or republish the target. The file's header has the rules.`
+    )
+  }
   if (broken.length) {
     console.error(`\n✗ ${broken.length} public URL(s) would stop resolving:\n`)
     for (const b of broken) {
@@ -185,6 +206,7 @@ async function main() {
   People link to these. Unpublishing is fine, silently is not. Either:
     • undo it (republish / restore the file), or
     • move it and let the legacy redirect find it (same filename, one match), or
+    • send it somewhere with a line in data/redirects.txt, or
     • record it in data/gone-urls.json: { "<route>": "why it's gone" }`)
   }
   if (bare.length) {
@@ -198,11 +220,17 @@ async function main() {
       `\n  A wikilink with no folder routes to /tag/<name>. Use the post's path.`
     )
   }
-  if (broken.length || bare.length) process.exit(1)
+  if (
+    broken.length ||
+    bare.length ||
+    perma.errors.length ||
+    deadRedirects.length
+  )
+    process.exit(1)
 
   if (!flag('--quiet')) {
     console.log(
-      `✓ check-urls: ${required.size} URLs resolve, no bare wikilinks to posts`
+      `✓ check-urls: ${required.size} URLs resolve, ${perma.map.size} permanent redirect(s) land, no bare wikilinks to posts`
     )
   }
 }

@@ -109,7 +109,10 @@ export function goneReason(route, gone) {
  * server/utils/legacyRedirect.ts, so redirects are judged by the same code
  * production runs, not a copy of it.
  */
-export function makeResolver(posts, { gone = {}, legacy, ...opts } = {}) {
+export function makeResolver(
+  posts,
+  { gone = {}, legacy, redirects, ...opts } = {}
+) {
   const live = publicRoutes(posts, opts)
   // Production builds its slug index from manifest-lite.json, which only holds
   // processed (non-draft) posts. Mirror that: drafts are absent, the rest carry
@@ -122,6 +125,15 @@ export function makeResolver(posts, { gone = {}, legacy, ...opts } = {}) {
   const landsLive = (target) => live.has(routeKey(target))
 
   return function resolve(route) {
+    // data/redirects.txt (server/middleware/0-perma-redirects.ts) answers
+    // before anything else in prod, so it is judged first here too.
+    const to = redirects?.get(route)
+    if (to) {
+      if (to.startsWith('https://') || landsLive(to))
+        return { ok: true, via: 'redirect', target: to }
+      return { ok: false }
+    }
+
     if (live.has(route)) return { ok: true, via: 'live' }
     const reason = goneReason(route, gone)
     if (reason) return { ok: true, via: 'gone', reason }
@@ -159,6 +171,20 @@ export function findBrokenUrls(required, headPosts, opts = {}) {
     })
   }
   return broken.sort((a, b) => a.route.localeCompare(b.route))
+}
+
+/**
+ * Lines in data/redirects.txt whose target on this site is not a public page.
+ * `redirects` is the map from server/utils/permaRedirects.ts.
+ */
+export function findBrokenRedirects(redirects, headPosts, opts = {}) {
+  const live = publicRoutes(headPosts, opts)
+  const broken = []
+  for (const [from, to] of redirects) {
+    if (to.startsWith('https://')) continue
+    if (!live.has(routeKey(to))) broken.push({ from, to })
+  }
+  return broken
 }
 
 // ── Bare wikilinks to posts ────────────────────────────────────────────────

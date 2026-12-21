@@ -264,8 +264,9 @@ async function main() {
   await status('/api/posts/2023/hacker-culture', 404)
   await status('/blog/2022/2022-prototyping-toolkit', 404) // deleted
   await status('/blog/week-notes/anything', 410)
-  // The one week-note link that went out in a grant application (2026-12-21).
-  await status('/blog/week-notes/2024-49', 302, {
+  // data/redirects.txt is being read: its first line, a week-note link that
+  // went out in a grant application, beats the 410 above.
+  await status('/blog/week-notes/2024-49', 301, {
     location: (loc) => loc.endsWith('/projects/MorningRadio'),
   })
   await status('/projects/MorningRadio', 200)

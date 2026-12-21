@@ -11,7 +11,7 @@
  *   It only ever acts on requests whose path ends in `.json` and is NOT already
  *   a real endpoint; everything else falls straight through untouched.
  *
- *   Order: third of six (Nitro runs server/middleware/* in filename order).
+ *   Order: fourth of seven (Nitro runs server/middleware/* in filename order).
  *   The two blog-*-redirect 301s run before it, so /blog/reading/x.json has
  *   already become /reading/x.json. It answers EVERY other `.json` path itself,
  *   so legacy-redirect and markdown-twin never see a twin request.

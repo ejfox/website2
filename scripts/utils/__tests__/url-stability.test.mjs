@@ -5,6 +5,7 @@ import {
 } from '../../../server/utils/legacyRedirect'
 import {
   findBareWikilinksToPosts,
+  findBrokenRedirects,
   findBrokenUrls,
   goneReason,
   parseEntries,
@@ -86,6 +87,26 @@ describe('URL stability', () => {
   it('accepts /blog/projects/x and /blog/reading/x via their middlewares', () => {
     const required = new Map([['/blog/projects/coach-artie', 'wayback']])
     expect(findBrokenUrls(required, base, opts())).toEqual([])
+  })
+
+  it('lets a data/redirects.txt line win over gone-urls, while its target is public', () => {
+    const required = new Map([['/blog/week-notes/2024-49', 'sent in a form']])
+    const withLine = {
+      ...opts({ '/blog/week-notes/*': 'retired' }),
+      redirects: new Map([
+        ['/blog/week-notes/2024-49', '/projects/Coach-Artie'],
+      ]),
+    }
+    expect(findBrokenUrls(required, base, withLine)).toEqual([])
+    expect(findBrokenRedirects(withLine.redirects, base, withLine)).toEqual([])
+
+    const drafted = parseEntries([
+      post('projects/coach-artie.md', { draft: true }),
+    ])
+    expect(findBrokenUrls(required, drafted, withLine)).toHaveLength(1)
+    expect(findBrokenRedirects(withLine.redirects, drafted, withLine)).toEqual([
+      { from: '/blog/week-notes/2024-49', to: '/projects/Coach-Artie' },
+    ])
   })
 
   it('accepts a route recorded in gone-urls, exact or by prefix', () => {
