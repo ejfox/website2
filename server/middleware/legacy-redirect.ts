@@ -8,7 +8,7 @@
  *   Runs before every /blog and /projects page render, so the manifest-derived
  *   index is rebuilt only when manifest-lite.json's mtime changes, not per hit.
  *
- *   Order: fourth in filename order, after json-twin (which has already
+ *   Order: fifth in filename order, after json-twin (which has already
  *   answered any `.json` path) and before markdown-twin; legacySlugTarget
  *   refuses extension-bearing segments anyway, so `.md` falls through to it.
  *   Tests: server/utils/__tests__/legacyRedirect.test.ts.

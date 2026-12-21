@@ -1,0 +1,25 @@
+# Permanent redirects for ejfox.com
+#
+# Every link I have ever handed to someone should keep working. When a URL
+# dies or moves, add a line here instead of letting it 404.
+#
+#   /old/path    /new/path
+#
+# - One redirect per line, old path first. Put the date and the reason on a
+#   comment line above it.
+# - The old path matches exactly. Case and a trailing slash don't matter.
+# - The new path is a post or project page on this site. Anything else (a
+#   listing page, another site) is written as a full https:// URL.
+# - A line here wins over every other rule on the site, including the
+#   week-notes 410.
+# - Never delete a line. If the target moves again, change the right-hand side.
+# - `yarn check:urls` (pre-commit and CI) fails if a line is malformed or its
+#   target on this site is not a public page.
+#
+# The layout is the same as a Netlify or Cloudflare Pages `_redirects` file,
+# so the list can move with the site. Read by
+# server/middleware/0-perma-redirects.ts; answered with a 301.
+
+# 2026-12-21  Sent in the Lenfest Expert Network application as the Morning
+#             Radio link. Week notes were retired on 2026-10-11.
+/blog/week-notes/2024-49    /projects/MorningRadio

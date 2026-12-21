@@ -186,6 +186,7 @@ Middleware runs on every request, in filename order:
 
 | File | What |
 |---|---|
+| `middleware/0-perma-redirects.ts` | 301 every line of `data/redirects.txt`, the hand-kept list of URLs that must keep working |
 | `middleware/blog-projects-redirect.ts` | 301 `/blog/projects/<slug>` → `/projects/<slug>` |
 | `middleware/blog-reading-redirect.ts` | 301 `/blog/reading/<slug>` → `/reading/<slug>` |
 | `middleware/json-twin.ts` | `<any page>.json`: structured twin of the page |

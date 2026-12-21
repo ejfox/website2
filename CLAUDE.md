@@ -462,6 +462,12 @@ sites), so `scripts/meta/check-urls.mjs` checks the URLs themselves:
   the real middleware lands on a public post (`legacyRedirect.ts` is loaded via
   jiti, not copied), or an entry in **`data/gone-urls.json`** saying why.
   Unpublishing is fine; doing it silently fails the check.
+- **`data/redirects.txt` is the hand-kept list of permanent redirects**
+  (2026-12-21): one `/old/path /new/path` per line, rules in its header. Use it
+  when a URL that was handed to someone dies or moves. Its lines run first
+  (`server/middleware/0-perma-redirects.ts`), so they beat the week-notes 410,
+  and the check fails on a malformed line or a target that isn't public.
+  Never delete a line.
 - **A bare `[[post-name]]` that names a public post fails.** No folder means
   it routes to `/tag/post-name` (see `buildInternalHref`); write
   `[[blog/2023/post-name]]` / `[[projects/name]]`. The error prints the fix.
