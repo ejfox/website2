@@ -264,6 +264,11 @@ async function main() {
   await status('/api/posts/2023/hacker-culture', 404)
   await status('/blog/2022/2022-prototyping-toolkit', 404) // deleted
   await status('/blog/week-notes/anything', 410)
+  // The one week-note link that went out in a grant application (2026-12-21).
+  await status('/blog/week-notes/2024-49', 302, {
+    location: (loc) => loc.endsWith('/projects/MorningRadio'),
+  })
+  await status('/projects/MorningRadio', 200)
   await status('/this-page-does-not-exist-smoke', 404)
   await check('guards', '/kitchen-sink is noindex', async () => {
     const { res } = await get('/kitchen-sink')

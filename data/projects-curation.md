@@ -72,6 +72,8 @@ accident — now `draft: true`.
 - EJ published tempo and vulpes-browser himself (laptop pass) — they're kept,
   overriding the cut/fold lists above.
 - Hidden: MorningRadio, cloudinary-backup-tool, smallweb-starter.
+  (MorningRadio republished 2026-12-21: EJ's Lenfest application links to it
+  through the old `/blog/week-notes/2024-49` URL.)
 - Fable copy-edit pass applied (EJ: "apply all 3"): typos, tagline periods,
   shrug lines cut, creative-interfaces robot opener + redundant list removed,
   subway-builder leads with the mission line, vulpes-nvim no longer repeats the

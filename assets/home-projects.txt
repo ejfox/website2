@@ -53,7 +53,7 @@ Hand MIDI Controller | https://github.com/ejfox/hand-midi-controller
 projects/towntuner
 projects/tempo
 projects/paperclip
-# projects/MorningRadio   (draft, no public link yet)
+# projects/MorningRadio
 # projects/vulpecula-loom
 # projects/know-hv
 
