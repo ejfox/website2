@@ -119,6 +119,12 @@ const sections = computed(() => [
         title: 'Robots',
         description: 'AI experiments and automation projects',
       },
+      {
+        to: '/subwaybuilder/nyc',
+        title: 'We’re trying to fix New York',
+        description: '102 New York subways built by Subway Builder players',
+        external: true, // a static page in public/, not a Vue route
+      },
     ],
   },
   {

@@ -81,6 +81,7 @@ const STATIC_SECTIONS: Array<{
       { url: '/projects', priority: '0.8', changefreq: 'weekly' },
       { url: '/reading', priority: '0.6', changefreq: 'weekly' },
       { url: '/predictions', priority: '0.7', changefreq: 'weekly' },
+      { url: '/subwaybuilder/nyc', priority: '0.8', changefreq: 'monthly' },
     ],
   },
   {
