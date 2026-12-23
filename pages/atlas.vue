@@ -643,8 +643,18 @@ onBeforeUnmount(() => {
       <p v-if="error" class="error">{{ error }}</p>
       <p class="fine">
         Points: OpenStreetMap (snapshot). Rides: published only,
-        privacy-trimmed. Repeaters: club and ARRL ARES listings with approximate
-        sites, so verify before you key up
+        privacy-trimmed. Repeaters: club, ARRL ARES and nyrepeaters.com
+        listings, cross-checked with
+        <a href="https://www.repeaterbook.com/" target="_blank" rel="noopener"
+          >RepeaterBook</a
+        >. Sites are approximate, so verify before you key up. Overlook Mountain
+        coverage uses
+        <a
+          href="https://www.repeaterbook.com/repeaters/details.php?state_id=36&amp;ID=11855"
+          target="_blank"
+          rel="noopener"
+          >RepeaterBook's site and coordinates</a
+        >
       </p>
     </aside>
 
