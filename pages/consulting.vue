@@ -11,7 +11,7 @@
     don't add lines, and don't cut quotes, credits or client names without asking.
 -->
 <script setup lang="ts">
-import { useDark } from '@vueuse/core'
+import { useDark, useIntersectionObserver } from '@vueuse/core'
 import { calParams, readFirstTouch } from '~/utils/firstTouch'
 import resume from '~/public/resume.json'
 import { cldTile, cldPlaceholder } from '~/utils/cld'
@@ -40,15 +40,31 @@ const nextCallLine = computed(() => {
 // Sidebar teleport target
 const tocTarget = ref<Element | null>(null)
 
-// Cal.com embed initialization + sidebar setup
+// Sidebar setup
 onMounted(() => {
-  initCalEmbed()
   // The sidebar Teleport renders only once this finds the layout's target
   // (v-if="tocTarget"); teleporting to a missing selector would warn.
   nextTick(() => {
     tocTarget.value = document.querySelector('#nav-toc-container')
   })
 })
+
+// Cal.com's script is third-party and heavy, so it loads only when the
+// booking section is about to scroll into view. Everything above it on the
+// page works whether or not Cal.com does.
+const calEmbed = ref<HTMLElement | null>(null)
+const { stop: stopWatchingCal } = useIntersectionObserver(
+  calEmbed,
+  (entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return
+    stopWatchingCal()
+    initCalEmbed()
+  },
+  { rootMargin: '800px 0px' },
+)
+
+// A no-op until the embed has loaded (updateCalTheme checks for window.Cal).
+watch(isDark, () => updateCalTheme())
 
 // The IIFE below is Cal.com's official embed loader snippet, typed just
 // enough to compile. It stubs window.Cal to queue calls until embed.js loads.
@@ -107,8 +123,6 @@ function initCalEmbed() {
   setTimeout(() => {
     updateCalTheme()
   }, 100)
-
-  watch(isDark, () => updateCalTheme())
 }
 
 function updateCalTheme() {
@@ -652,7 +666,7 @@ usePageSeo({
       <!-- #cal-inline-embed is filled by initCalEmbed(); the id is load-bearing -->
       <section id="book" class="section scroll-mt-24">
         <p class="meta mb-24">20 minutes · free · times in Eastern</p>
-        <div id="cal-inline-embed" class="cal-inline-embed" />
+        <div id="cal-inline-embed" ref="calEmbed" class="cal-inline-embed" />
       </section>
     </div>
 
